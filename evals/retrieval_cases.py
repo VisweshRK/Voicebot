@@ -29,4 +29,12 @@ CASES = [
     ("study table", DESKS), ("study desk", DESKS),
     ("white study table", ["ST004"]), ("black study table", ["ST003"]),
     ("walnut study table", ["ST002"]), ("writing table", ["ST005"]),
+    ("something to sit on while working at a computer", ["CH001", "CH005"]),
+    ("a wall mounted surface that folds away", ["ST004"]),
+    ("a place to hang clothes with a mirror", ["WR003"]),
+    ("a convertible seat for overnight guests", ["SF006"]),
+    ("a soft rounded upholstered seat", ["SF005", "CH002"]),
+    ("a hydraulic base to hide belongings", ["BD003"]),
+    ("a small surface for a laptop in a bedroom", ["ST001"]),
+    ("a chair that rocks on curved runners", ["CH004"]),
 ]

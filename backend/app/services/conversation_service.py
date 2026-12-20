@@ -466,6 +466,7 @@ class ConversationService:
             "current_product": current_prod.model_dump() if current_prod else None,
             "previous_products": [prev_prod.model_dump()] if prev_prod else [],
             "conversation_intent": intent.intent,
+            "language_style": intent.language_style,
         }
 
         # 6. Generate natural reply using LLM (if configured) or grounded fallback

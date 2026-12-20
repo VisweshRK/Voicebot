@@ -49,6 +49,7 @@ class Settings:
     # Dev-only mock adapter toggle. NEVER silently enabled in demo mode.
     use_mock_catalogue: bool = _get_bool("USE_MOCK_CATALOGUE", False)
     retriever: str = os.getenv("RETRIEVER", "local").strip().lower()
+    retrieval_ranker: str = os.getenv("RETRIEVAL_RANKER", "bm25").strip().lower()
 
     # STT service
     stt_api_url: str = os.getenv("STT_API_URL", "").strip()

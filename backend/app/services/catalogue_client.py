@@ -442,7 +442,7 @@ class CatalogueClient:
         self._local = None
         if settings.retriever == "local" and not settings.use_mock_catalogue:
             from app.services.local_catalogue import LocalCatalogue
-            self._local = LocalCatalogue()
+            self._local = LocalCatalogue(ranker=settings.retrieval_ranker)
 
     @property
     def _workflow_endpoint(self) -> str:

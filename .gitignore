@@ -46,3 +46,4 @@ data/*.jsonl
 stt/tests/audio/*
 !stt/tests/audio/.gitkeep
 .run/
+.models/

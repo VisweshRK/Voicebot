@@ -68,7 +68,7 @@ class LLMResult:
 
 class SalesReply(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    assistant_text: str = Field(min_length=1, max_length=500)
+    assistant_text: str = Field(min_length=1, max_length=180)
     needs_clarification: bool
     referenced_product_ids: list[str]
 
@@ -103,6 +103,18 @@ def validate_sales_reply(text: str, products: list[ProductCard]) -> SalesReply:
     return reply
 
 
+def render_sales_facts(reply: SalesReply, products: list[ProductCard], language: str) -> str:
+    """Render catalogue facts from records after the model selects a product."""
+    product = next(p for p in products if p.product_id == reply.referenced_product_ids[0])
+    if product.price is None:
+        return (f"{product.product_name} oda price catalogue-la mention pannala." if language != "english"
+                else f"The catalogue does not list a price for {product.product_name}.")
+    price = f"{product.price:,.2f}".rstrip("0").rstrip(".")
+    if language == "english":
+        return f"{product.product_name} is listed at {price} rupees. Would you like to see the details?"
+    return f"{product.product_name} price {price} rupees. Details paakkanuma?"
+
+
 class LLMClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -123,7 +135,8 @@ class LLMClient:
             return True, "ok", f"Configured [{mode}]: {self._settings.llm_api_url}{model_info}"
         return False, "unconfigured", "LLM_API_URL not set"
 
-    async def _chat_completion(self, messages: list[dict[str, str]], temperature: float = 0.3) -> LLMResult:
+    async def _chat_completion(self, messages: list[dict[str, str]], temperature: float = 0.3,
+                               response_format: dict | None = None) -> LLMResult:
         if not self._settings.llm_api_url:
             return LLMResult(status="unconfigured", error="LLM service is not configured (set LLM_API_URL).")
 
@@ -137,6 +150,9 @@ class LLMClient:
         }
         if self._settings.llm_model:
             payload["model"] = self._settings.llm_model
+        if response_format is not None:
+            payload["response_format"] = response_format
+            payload["max_tokens"] = 350
 
         try:
             async with httpx.AsyncClient(timeout=self._settings.llm_timeout_sec) as client:
@@ -236,18 +252,23 @@ class LLMClient:
             "retrieval_error": retrieval_error,
         }
         messages: list[dict[str, str]] = [
-            {"role": "system", "content": SALES_SYSTEM_PROMPT + '\nReturn only JSON with assistant_text, needs_clarification (boolean), and referenced_product_ids (array of supplied IDs). Use 1–3 short sentences and at most one question.'},
+            {"role": "system", "content": SALES_SYSTEM_PROMPT + '\nReturn only JSON with assistant_text, needs_clarification (boolean), and referenced_product_ids (array of supplied IDs). Write one short sentence with the product name and its exact listed price. Do not put IDs, budgets or other numbers in the sentence. Put IDs only in referenced_product_ids.'},
             {"role": "system", "content": f"Grounded data (use ONLY this for facts):\n{json.dumps(context_block, ensure_ascii=False)}"},
         ]
         messages.extend(history[-8:])
         messages.append({"role": "user", "content": user_message})
         for _ in range(2):
-            result = await self._chat_completion(messages=messages, temperature=0.3)
+            result = await self._chat_completion(messages=messages, temperature=0.1, response_format={
+                "type": "json_schema", "json_schema": {
+                    "name": "sales_reply", "strict": True, "schema": SalesReply.model_json_schema(),
+                },
+            })
             if result.status != "ok" or not result.text:
                 return result
             try:
                 reply = validate_sales_reply(result.text, products)
-                return LLMResult(text=reply.assistant_text, status="ok", needs_clarification=reply.needs_clarification)
+                text = render_sales_facts(reply, products, session_context.get("language_style", "tanglish"))
+                return LLMResult(text=text, status="ok", needs_clarification=reply.needs_clarification)
             except (ValueError, ValidationError):
                 messages.append({"role": "user", "content": "Return valid JSON using only the supplied product facts and IDs."})
         return LLMResult(status="error", error="LLM reply could not be validated; using catalogue template.")

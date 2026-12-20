@@ -37,6 +37,7 @@ export default function App() {
   const [health, setHealth] = useState(null);
   const endRef = useRef(null);
   const audioRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     checkHealth()
@@ -168,6 +169,12 @@ export default function App() {
               <div className={`bubble ${msg.role === "user" ? "bubble-user" : "bubble-assistant"}`}>
                 {msg.isVoice && <span className="voice-tag">Recognized speech</span>}
                 <p className="msg-text">{msg.text}</p>
+                {msg.isVoice && (
+                  <button type="button" className="btn btn-secondary" disabled={loading}
+                    onClick={() => { setInput(msg.text); inputRef.current?.focus(); }}>
+                    Edit and resend
+                  </button>
+                )}
 
                 {msg.warnings && msg.warnings.length > 0 && (
                   <ul className="msg-warnings">
@@ -203,6 +210,7 @@ export default function App() {
 
       <form className="composer" onSubmit={handleSend}>
         <input
+          ref={inputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}

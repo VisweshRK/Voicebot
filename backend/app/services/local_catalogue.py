@@ -27,7 +27,7 @@ def _tokens(text: str) -> list[str]:
 
 
 class LocalCatalogue:
-    def __init__(self, path: Path = CATALOGUE_PATH) -> None:
+    def __init__(self, path: Path = CATALOGUE_PATH, ranker: str = "bm25") -> None:
         with path.open(encoding="utf-8-sig", newline="") as source:
             self.products = [p for row in csv.DictReader(source) if (p := map_record_to_product(row))]
         self._documents = {
@@ -37,6 +37,17 @@ class LocalCatalogue:
         }
         self._average_length = sum(sum(d.values()) for d in self._documents.values()) / max(1, len(self._documents))
         self._frequency = Counter(word for doc in self._documents.values() for word in doc)
+        self._encoder = None
+        self._vectors = {}
+        if ranker == "hybrid":
+            from app.services.e5_encoder import E5Encoder
+            self._encoder = E5Encoder()
+            texts = ["passage: " + " ".join(str(v or "") for v in (
+                p.product_name, p.category, p.description, p.colour, p.material,
+            )) for p in self.products]
+            self._vectors = dict(zip((p.product_id for p in self.products), self._encoder.encode(texts)))
+        elif ranker != "bm25":
+            raise ValueError("Ranker must be bm25 or hybrid")
 
     def search(self, query: str, filters: dict | None = None, limit: int = 5) -> list[tuple[ProductCard, float]]:
         filters = filters or {}
@@ -58,6 +69,11 @@ class LocalCatalogue:
             return result
 
         ranked = [(p, score(p)) for p in candidates]
+        if self._encoder is not None and ranked and query.strip():
+            vector = self._encoder.encode(["query: " + query])[0]
+            max_score = max((value for _, value in ranked), default=0) or 1
+            ranked = [(p, 0.75 * value / max_score + 0.25 * float(vector @ self._vectors[p.product_id]))
+                      for p, value in ranked]
         if terms:
             ranked = [(p, value) for p, value in ranked if value > 0]
         return sorted(ranked, key=lambda item: (-item[1], item[0].product_id))[:limit]

@@ -1,6 +1,7 @@
 """Exercise local service contracts. Supply a consented clip with --audio."""
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -18,6 +19,8 @@ def main():
     parser.add_argument("--audio", type=Path)
     args = parser.parse_args()
     cfg = get_settings()
+    backend = f"http://127.0.0.1:{cfg.backend_port}"
+    frontend = f"http://127.0.0.1:{os.getenv('FRONTEND_PORT', '5173')}"
     results = []
 
     def check(name, action):
@@ -49,11 +52,11 @@ def main():
 
         check("TTS WAV", speech)
         check("Local retrieval", lambda: assert_catalogue())
-        check("Backend health", lambda: get("http://127.0.0.1:8001/health"))
-        check("Frontend", lambda: get("http://127.0.0.1:5173"))
+        check("Backend health", lambda: get(backend + "/health"))
+        check("Frontend", lambda: get(frontend))
 
         def sales():
-            response = post("http://127.0.0.1:8001/chat", json={"session_id": str(uuid4()),
+            response = post(backend + "/chat", json={"session_id": str(uuid4()),
                             "user_message": "20k kulla 3 seater sofa"}).json()
             if not response.get("products"):
                 raise ValueError("No products")
@@ -64,7 +67,7 @@ def main():
             if not args.audio or not args.audio.is_file():
                 raise FileNotFoundError("Supply --audio")
             with args.audio.open("rb") as clip:
-                response = post("http://127.0.0.1:8001/voice", data={"session_id": str(uuid4())},
+                response = post(backend + "/voice", data={"session_id": str(uuid4())},
                                 files={"audio": (args.audio.name, clip, "audio/wav")}).json()
             if response.get("stt_status") != "ok" or not response.get("recognized_text"):
                 raise ValueError("No transcription")
