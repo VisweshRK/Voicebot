@@ -21,7 +21,13 @@ _backend = None
 _load_lock = threading.Lock()
 _infer_lock = threading.Lock()
 SRAVAANI_REPO = "ARTPARK-IISc/SraVaani-1.0"
-FURNITURE_HINTS = "சோபா, கட்டில், மேசை, அலமாரி, sofa, bed, wardrobe, table, round, square, three seater"
+FURNITURE_HINTS = (
+    "சோபா, கட்டில், மேசை, அலமாரி, நாற்காலி, பட்ஜெட், விலை, கலர், சீட்டர், "
+    "sofa, bed, wardrobe, dining table, chair, recliner, sofa venum, "
+    "2 seater, 3 seater, 4 seater, 6 seater, L-shape, modern, wooden, fabric, velvet, leather, "
+    "brown, grey, blue, beige, white, black, budget, price, colour, color, material, "
+    "kulla, irukka, evlo, vera options, compare pannunga, cheap, costly"
+)
 
 class SraVaani:
     def __init__(self):
@@ -63,6 +69,7 @@ class Whisper:
         audio = samples.astype(np.float32) / 32768.0
         segments, _ = self.model.transcribe(audio, language=self.language, task="transcribe",
                                             vad_filter=False, beam_size=3, temperature=0.0,
+                                            condition_on_previous_text=False,
                                             max_new_tokens=max_tokens,
                                             hotwords=FURNITURE_HINTS if use_hints else None)
         segments = list(segments)
