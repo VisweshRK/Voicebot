@@ -61,16 +61,27 @@ class LLMResult:
     text: Optional[str] = None
     status: str = "unconfigured"  # ok | unconfigured | error
     error: Optional[str] = None
+    play: Optional[str] = None
 
 
 class LLMClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
+    def _use_anbu_mode(self) -> bool:
+        mode = (getattr(self._settings, "llm_api_mode", "auto") or "auto").strip().lower()
+        if mode == "anbu":
+            return True
+        if mode == "openai":
+            return False
+        url = (self._settings.llm_api_url or "").rstrip("/").lower()
+        return url.endswith("/reply")
+
     def status(self) -> tuple[bool, str, str]:
         if self._settings.llm_api_url:
+            mode = "anbu" if self._use_anbu_mode() else "openai"
             model_info = f" (model: {self._settings.llm_model})" if self._settings.llm_model else ""
-            return True, "ok", f"Configured: {self._settings.llm_api_url}{model_info}"
+            return True, "ok", f"Configured [{mode}]: {self._settings.llm_api_url}{model_info}"
         return False, "unconfigured", "LLM_API_URL not set"
 
     async def _chat_completion(self, messages: list[dict[str, str]], temperature: float = 0.3) -> LLMResult:
@@ -130,7 +141,7 @@ class LLMClient:
         session_context: dict[str, Any],
         history: list[dict[str, str]],
     ) -> Optional[ExtractedIntent]:
-        if not self._settings.llm_api_url:
+        if not self._settings.llm_api_url or self._use_anbu_mode():
             return None
 
         user_payload = json.dumps(
@@ -172,6 +183,12 @@ class LLMClient:
         products: list[ProductCard],
         retrieval_error: Optional[str] = None,
     ) -> LLMResult:
+        if self._use_anbu_mode():
+            return await self._anbu_reply(
+                user_message=user_message,
+                session_context=session_context,
+                products=products,
+            )
         context_block = {
             "session_context": session_context,
             "filtered_products": [p.model_dump() for p in products],
@@ -184,3 +201,57 @@ class LLMClient:
         messages.extend(history[-8:])
         messages.append({"role": "user", "content": user_message})
         return await self._chat_completion(messages=messages, temperature=0.3)
+
+    async def _anbu_reply(
+        self,
+        *,
+        user_message: str,
+        session_context: dict[str, Any],
+        products: list[ProductCard],
+    ) -> LLMResult:
+        headers = {"Content-Type": "application/json"}
+        if self._settings.llm_api_key:
+            headers["Authorization"] = f"Bearer {self._settings.llm_api_key}"
+
+        product_dicts: list[dict[str, Any]] = []
+        for p in products:
+            d = p.model_dump()
+            # Map backend ProductCard field names to Anbu's canonical names
+            if d.get("product_id") and not d.get("id"):
+                d["id"] = d["product_id"]
+            if d.get("product_name") and not d.get("name"):
+                d["name"] = d["product_name"]
+            product_dicts.append(d)
+
+        payload = {
+            "user_text": user_message,
+            "conversation_context": session_context,
+            "retrieved_products": product_dicts,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self._settings.llm_timeout_sec) as client:
+                response = await client.post(
+                    self._settings.llm_api_url,
+                    json=payload,
+                    headers=headers,
+                )
+                response.raise_for_status()
+                data = response.json()
+        except httpx.TimeoutException:
+            logger.error("Anbu LLM request timed out after %ss", self._settings.llm_timeout_sec)
+            return LLMResult(status="error", error="LLM service timed out.")
+        except httpx.HTTPError as exc:
+            logger.error("Anbu LLM HTTP error: %s", exc)
+            return LLMResult(status="error", error=f"LLM service error: {exc}")
+        except ValueError:
+            logger.error("Anbu LLM returned invalid JSON response")
+            return LLMResult(status="error", error="LLM service returned an unexpected response format.")
+
+        text = None
+        play = None
+        if isinstance(data, dict):
+            text = data.get("assistant_text") or data.get("response") or data.get("text")
+            play = data.get("play")
+        if not text:
+            return LLMResult(status="error", error="LLM returned an empty response.")
+        return LLMResult(text=str(text).strip(), status="ok", play=str(play) if play else None)
