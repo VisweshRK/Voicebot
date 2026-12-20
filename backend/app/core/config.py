@@ -48,6 +48,7 @@ class Settings:
     langflow_timeout_sec: float = _get_float("LANGFLOW_TIMEOUT_SEC", 30.0)
     # Dev-only mock adapter toggle. NEVER silently enabled in demo mode.
     use_mock_catalogue: bool = _get_bool("USE_MOCK_CATALOGUE", False)
+    retriever: str = os.getenv("RETRIEVER", "local").strip().lower()
 
     # STT service
     stt_api_url: str = os.getenv("STT_API_URL", "").strip()

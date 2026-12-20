@@ -439,6 +439,10 @@ class CatalogueClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._mock = MockCatalogueAdapter()
+        self._local = None
+        if settings.retriever == "local" and not settings.use_mock_catalogue:
+            from app.services.local_catalogue import LocalCatalogue
+            self._local = LocalCatalogue()
 
     @property
     def _workflow_endpoint(self) -> str:
@@ -447,6 +451,8 @@ class CatalogueClient:
         return self._settings.langflow_api_url
 
     def status(self) -> tuple[bool, str, str]:
+        if self._local is not None:
+            return True, "ok", f"Local catalogue: {len(self._local.products)} records"
         has_v2 = bool(self._settings.langflow_base_url and self._settings.langflow_flow_id)
         if has_v2:
             key_state = "API key set" if self._settings.langflow_api_key else "API key missing"
@@ -575,4 +581,7 @@ class CatalogueClient:
 
     async def retrieve(self, query: str, context: Optional[dict[str, Any]] = None) -> RetrievalResult:
         """Async wrapper around retrieve_sync for FastAPI endpoints."""
+        if self._local is not None:
+            ranked = self._local.search(query, context)
+            return RetrievalResult(products=[product for product, _ in ranked], source="local")
         return await asyncio.to_thread(self.retrieve_sync, query)
