@@ -400,7 +400,7 @@ def rule_based_reply(
         reply_text, needs = order_tracking_reply()
         return LLMReply(reply_text, needs)
     if intent == INTENT_OUT_OF_SCOPE:
-        reply_text, needs = out_of_scope_reply(context)
+        reply_text, needs = out_of_scope_reply(context, user_text or "")
         return LLMReply(reply_text, needs)
 
     current = _current_product_from_context(ctx, products)

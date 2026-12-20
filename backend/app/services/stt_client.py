@@ -50,7 +50,7 @@ class STTClient:
             headers["Authorization"] = f"Bearer {self._settings.stt_api_key}"
 
         files = {"audio": (filename or "recording.webm", audio_bytes, content_type or "audio/webm")}
-        data = {"session_id": session_id}
+        data = {"session_id": session_id, "use_hints": "true"}
 
         try:
             async with httpx.AsyncClient(timeout=self._settings.stt_timeout_sec) as client:

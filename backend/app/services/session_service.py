@@ -5,6 +5,7 @@ All sessions disappear when the FastAPI server restarts.
 """
 
 from dataclasses import dataclass, field
+import time
 from typing import Any, Optional
 from uuid import uuid4
 
@@ -164,28 +165,59 @@ class SessionContext:
 
 
 class SessionService:
-    def __init__(self, max_history_turns: int = 12) -> None:
+    def __init__(
+        self,
+        max_history_turns: int = 12,
+        *,
+        max_sessions: int = 500,
+        ttl_sec: float = 3600.0,
+    ) -> None:
         self._sessions: dict[str, SessionContext] = {}
+        self._last_seen: dict[str, float] = {}
         self._max_history_turns = max_history_turns
+        self._max_sessions = max(1, int(max_sessions))
+        self._ttl_sec = float(ttl_sec)
+
+    def _evict(self) -> None:
+        now = time.monotonic()
+        if self._ttl_sec > 0:
+            expired = [sid for sid, ts in self._last_seen.items() if now - ts > self._ttl_sec]
+            for sid in expired:
+                self._sessions.pop(sid, None)
+                self._last_seen.pop(sid, None)
+        while len(self._sessions) > self._max_sessions:
+            oldest = min(self._last_seen, key=self._last_seen.get)
+            self._sessions.pop(oldest, None)
+            self._last_seen.pop(oldest, None)
 
     def create_new(self) -> SessionContext:
         session_id = f"sess-{uuid4().hex[:12]}"
         ctx = SessionContext(session_id=session_id)
         self._sessions[session_id] = ctx
+        self._last_seen[session_id] = time.monotonic()
+        self._evict()
         return ctx
 
     def get_or_create(self, session_id: str) -> SessionContext:
+        now = time.monotonic()
         if session_id not in self._sessions:
             self._sessions[session_id] = SessionContext(session_id=session_id)
+        self._last_seen[session_id] = now
+        self._evict()
         return self._sessions[session_id]
 
     def get(self, session_id: str) -> Optional[SessionContext]:
-        return self._sessions.get(session_id)
+        ctx = self._sessions.get(session_id)
+        if ctx is not None:
+            self._last_seen[session_id] = time.monotonic()
+        return ctx
 
     def reset(self, session_id: str) -> bool:
         existed = session_id in self._sessions
         self._sessions.pop(session_id, None)
+        self._last_seen.pop(session_id, None)
         return existed
 
     def append_turn(self, session: SessionContext, role: str, content: str) -> None:
         session.add_turn(role, content, max_turns=self._max_history_turns)
+        self._last_seen[session.session_id] = time.monotonic()

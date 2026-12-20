@@ -36,7 +36,7 @@ def _get_list(name: str, default: str = "") -> list[str]:
 class Settings:
     app_name: str = "AI Furniture Sales Assistant"
     backend_host: str = os.getenv("BACKEND_HOST", "0.0.0.0")
-    backend_port: int = int(os.getenv("BACKEND_PORT", "8001"))
+    backend_port: int = int(os.getenv("BACKEND_PORT", "8000"))
     log_level: str = os.getenv("LOG_LEVEL", "INFO")
     cors_origins: list[str] = None  # populated in __post_init__
 
@@ -53,15 +53,16 @@ class Settings:
     stt_api_url: str = os.getenv("STT_API_URL", "").strip()
     stt_api_key: str = os.getenv("STT_API_KEY", "").strip()
     stt_timeout_sec: float = _get_float("STT_TIMEOUT_SEC", 20.0)
-    stt_text_field: str = os.getenv("STT_TEXT_FIELD", "raw_text").strip()
+    stt_text_field: str = os.getenv("STT_TEXT_FIELD", "normalized_text").strip()
     stt_language_field: str = os.getenv("STT_LANGUAGE_FIELD", "language").strip()
     stt_status_field: str = os.getenv("STT_STATUS_FIELD", "status").strip()
 
-    # LLM service (OpenAI-compatible /chat/completions by default)
+    # LLM service (OpenAI-compatible /chat/completions or Anbu /reply endpoint)
     llm_api_url: str = os.getenv("LLM_API_URL", "").strip()
     llm_api_key: str = os.getenv("LLM_API_KEY", "").strip()
+    llm_api_mode: str = os.getenv("LLM_API_MODE", "auto").strip().lower()
     llm_model: str = os.getenv("LLM_MODEL", "").strip()
-    llm_timeout_sec: float = _get_float("LLM_TIMEOUT_SEC", 20.0)
+    llm_timeout_sec: float = _get_float("LLM_TIMEOUT_SEC", 60.0)
 
     # TTS service
     tts_api_url: str = os.getenv("TTS_API_URL", "").strip()

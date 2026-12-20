@@ -445,19 +445,42 @@ class ConversationService:
         if filtered:
             session.record_displayed_products(filtered)
 
+        # Build structured conversation_context compatible with both Anbu /reply
+        # and OpenAI-style LLM clients.
+        current_prod = session.get_product_by_id(session.current_product_id) if session.current_product_id else None
+        prev_prod = session.get_product_by_id(session.previous_product_id) if session.previous_product_id else None
+        structured_context: dict[str, Any] = {
+            "customer_preferences": {
+                "category": session.preferred_category,
+                "budget": session.max_price,
+                "seating_capacity": session.seating_capacity,
+                "colour": session.preferred_colour,
+                "material": session.preferred_material,
+                "style": None,
+            },
+            "current_product": current_prod.model_dump() if current_prod else None,
+            "previous_products": [prev_prod.model_dump()] if prev_prod else [],
+            "conversation_intent": intent.intent,
+        }
+
         # 6. Generate natural reply using LLM (if configured) or grounded fallback
         llm_res = await self._llm.generate_reply(
             user_message=user_message,
             history=session.history,
-            session_context=session.active_filters(),
+            session_context=structured_context,
             products=filtered,
             retrieval_error=retrieval_error,
         )
         needs_clarification = False
         if llm_res.status == "ok" and llm_res.text:
             assistant_message = llm_res.text
+            # Never show random furniture cards under non-shopping replies
+            # (identity, smalltalk, off-topic, memory recall, order tracking, greeting, repeat).
+            if llm_res.play in {"out_of_scope", "memory_recall", "order_tracking", "greeting", "repeat"}:
+                filtered = []
+                comparison_mode = False
         else:
-            if llm_res.status == "error" and llm_res.error:
+            if llm_res.error:
                 warnings.append(llm_res.error)
             assistant_message, needs_clarification = _build_grounded_fallback_reply(
                 intent=intent,
