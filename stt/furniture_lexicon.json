@@ -1,0 +1,15 @@
+{
+  "sofa": ["சோபா", "சோப்பா", "சோஃபா", "sofa", "settee", "couch"],
+  "bed": ["கட்டில்", "kattil", "kattill", "cot", "bed"],
+  "wardrobe": ["அலமாரி", "பீரோ", "bero", "beero", "almirah", "almari", "cupboard", "wardrobe"],
+  "table": ["மேசை", "mesai", "mejai", "table"],
+  "teapoy": ["டீப்பாய்", "teapoy", "tea-poy"],
+  "chair": ["நாற்காலி", "chair", "naarkali"],
+  "shelf": ["அலமாரித்தட்டு", "shelf", "shelves"],
+  "desk": ["desk"],
+  "mattress": ["மெத்தை", "methai", "mattress"],
+  "stool": ["stool"],
+  "bench": ["bench"],
+  "dresser": ["dresser"],
+  "recliner": ["recliner"]
+}

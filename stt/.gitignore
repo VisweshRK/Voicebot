@@ -1,0 +1,6 @@
+.venv/
+.hf-cache/
+.publish/
+__pycache__/
+.pytest_cache/
+results.csv

@@ -1,0 +1,11 @@
+clip,speaker_region,expected_normalized_contains,notes
+01.wav,unrecorded,sofa,Oru sofa venum
+02.wav,unrecorded,20000,20k kulla irukanum
+03.wav,unrecorded,3|three;seater,Three seater venum
+04.wav,unrecorded,modern,Konjam modern-ah irukanum
+05.wav,unrecorded,costly,Idhu romba costly
+06.wav,unrecorded,colour,Vera colour la irukka?
+07.wav,unrecorded,perusa,Idha vida perusa edhavadhu?
+08.wav,unrecorded,venam,"Adhu venam, munnadi kaamicha model nalla irundhuchu"
+09.wav,unrecorded,,Unclear or noisy audio
+10.wav,unrecorded,,Non-furniture product

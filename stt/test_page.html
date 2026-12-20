@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speech to Text Studio</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin:0; background:#101820; color:#e8eff5; font:16px system-ui,sans-serif }
+    main { max-width:780px; margin:48px auto; padding:0 20px }
+    h1 { font-size:clamp(28px,5vw,42px); margin:8px 0 }
+    .eyebrow { color:#7de2bd; font-size:12px; font-weight:700; letter-spacing:.16em }
+    p { color:#aabac8; line-height:1.5 }
+    section { background:#192631; border:1px solid #304350; border-radius:16px; padding:24px; margin:20px 0 }
+    .controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+    button, .file { border:0; border-radius:9px; padding:12px 18px; font:inherit; font-weight:650; cursor:pointer }
+    button { background:#7de2bd; color:#10251c }
+    button:disabled { opacity:.45; cursor:default }
+    .file { background:#304350; color:#e8eff5 }
+    input[type=file] { position:absolute; width:1px; height:1px; opacity:0 }
+    .file:focus-within { outline:2px solid #7de2bd }
+    .clock { font-variant-numeric:tabular-nums; color:#aabac8 }
+    .track { height:5px; background:#304350; border-radius:4px; margin:18px 0; overflow:hidden }
+    #progress { height:100%; width:0; background:#7de2bd; transition:width .15s }
+    .label { font-size:12px; font-weight:700; letter-spacing:.1em; color:#9fb2c0; margin:18px 0 7px }
+    .output { min-height:48px; padding:12px; border-radius:8px; background:#101820; white-space:pre-wrap; overflow-wrap:anywhere }
+    #status { color:#7de2bd; min-height:24px; margin:12px 0 0 }
+    #meta { color:#aabac8; font-size:14px }
+    audio { width:100%; margin-top:12px }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">LOCAL AUDIO LAB</div>
+  <h1>Speech to Text Studio</h1>
+  <p>Speak in Tamil, English or Tanglish. Record a short clip and review the transcription.</p>
+  <section>
+    <div class="controls">
+      <button id="record">● Start recording</button>
+      <button id="stop" disabled>Stop &amp; transcribe</button>
+      <label class="file">Upload audio<input id="file" type="file" accept="audio/*,video/webm,.ogg,.m4a,.mp3,.wav"></label>
+      <span id="clock" class="clock">0.0 / 60 s</span>
+    </div>
+    <div class="track"><div id="progress"></div></div>
+    <div class="controls">
+      <button id="retry" disabled>Retry same clip</button>
+    </div>
+    <div id="status" role="status">Ready. Allow microphone access when prompted.</div>
+    <audio id="preview" controls hidden></audio>
+  </section>
+  <section>
+    <div class="eyebrow">TRANSCRIPTION</div>
+    <div class="label">RAW MODEL OUTPUT</div>
+    <div class="output" id="raw">—</div>
+    <p id="meta">No clip processed yet.</p>
+  </section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+let recorder, stream, timer, started, previewUrl, lastClip, lastName;
+function status(message, bad=false) {
+  el('status').textContent = message;
+  el('status').style.color = bad ? '#ffaaaa' : '#7de2bd';
+}
+function busy(value) {
+  el('record').disabled = value;
+  el('file').disabled = value;
+  el('retry').disabled = value || !lastClip;
+}
+function cleanup() {
+  clearInterval(timer);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  el('stop').disabled = true;
+}
+async function submit(blob, name) {
+  lastClip = blob;
+  lastName = name;
+  busy(true);
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(blob);
+  el('preview').src = previewUrl;
+  el('preview').hidden = false;
+  el('raw').textContent = '—';
+  el('meta').textContent = 'Processing…';
+  status('Transcribing locally. CPU inference can take a while.');
+  try {
+    const form = new FormData();
+    form.append('audio', blob, name);
+    form.append('session_id', 'browser-test');
+    form.append('raw_only', 'true');
+    const response = await fetch('/transcribe', {method:'POST', body:form});
+    const data = await response.json();
+    if (!response.ok && !data.status) throw new Error('HTTP ' + response.status);
+    el('raw').textContent = data.raw_text || '—';
+    el('meta').textContent = 'Status: ' + data.status + ' · Audio: ' + data.duration_ms +
+      ' ms · Processing: ' + data.latency_ms + ' ms';
+    status(data.status === 'error' ? (data.error || 'Transcription failed') :
+      data.status === 'too_short' ? 'Record at least half a second.' :
+      data.status === 'empty' ? 'No text detected.' : 'Transcription complete.', data.status === 'error');
+  } catch (error) {
+    status('Request failed: ' + error.message, true);
+    el('meta').textContent = 'Request failed.';
+  } finally { busy(false); }
+}
+el('record').onclick = async () => {
+  busy(true);
+  try {
+    if (!navigator.mediaDevices || !window.MediaRecorder)
+      throw new Error('Microphone recording requires localhost or HTTPS and a supported browser.');
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime = ['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4']
+      .find(type => MediaRecorder.isTypeSupported(type));
+    recorder = new MediaRecorder(stream, mime ? {mimeType:mime} : undefined);
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    recorder.onerror = () => { cleanup(); busy(false); status('Recording failed.', true); };
+    recorder.onstop = () => {
+      cleanup();
+      const type = recorder.mimeType || mime || 'audio/webm';
+      const extension = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : 'webm';
+      submit(new Blob(chunks, {type}), 'recording.' + extension);
+    };
+    recorder.start();
+    started = performance.now();
+    el('stop').disabled = false;
+    status('Recording… speak now.');
+    timer = setInterval(() => {
+      const seconds = (performance.now() - started) / 1000;
+      el('clock').textContent = seconds.toFixed(1) + ' / 60 s';
+      el('progress').style.width = Math.min(100, seconds / 60 * 100) + '%';
+      if (seconds >= 59 && recorder.state === 'recording') recorder.stop();
+    }, 100);
+  } catch (error) {
+    cleanup(); busy(false);
+    status('Microphone unavailable: ' + error.message, true);
+  }
+};
+el('stop').onclick = () => {
+  if (!recorder || recorder.state !== 'recording') return;
+  el('stop').disabled = true;
+  status('Finishing recording…');
+  const active = recorder;
+  // Capture a short tail after the click to retain the final syllable.
+  setTimeout(() => { if (active.state === 'recording') active.stop(); }, 700);
+};
+el('file').onchange = event => {
+  const file = event.target.files[0];
+  if (file) submit(file, file.name);
+  event.target.value = '';
+};
+el('retry').onclick = () => { if (lastClip) submit(lastClip, lastName); };
+</script>
+</body>
+</html>
