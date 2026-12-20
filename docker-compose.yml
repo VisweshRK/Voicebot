@@ -1,0 +1,19 @@
+services:
+  langflow:
+    image: langflowai/langflow:latest
+    container_name: furniture-langflow
+    ports:
+      - "7860:7860"
+    env_file:
+      - .env
+    environment:
+      - LANGFLOW_CONFIG_DIR=/app/langflow
+      - LANGFLOW_SAVE_DB_IN_CONFIG_DIR=true
+    volumes:
+      - langflow-data:/app/langflow
+      - ./data:/app/data:ro
+    restart: unless-stopped
+
+volumes:
+  langflow-data:
+    name: langflow-data
