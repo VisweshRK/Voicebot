@@ -48,6 +48,8 @@ class Settings:
     langflow_timeout_sec: float = _get_float("LANGFLOW_TIMEOUT_SEC", 30.0)
     # Dev-only mock adapter toggle. NEVER silently enabled in demo mode.
     use_mock_catalogue: bool = _get_bool("USE_MOCK_CATALOGUE", False)
+    retriever: str = os.getenv("RETRIEVER", "local").strip().lower()
+    retrieval_ranker: str = os.getenv("RETRIEVAL_RANKER", "bm25").strip().lower()
 
     # STT service
     stt_api_url: str = os.getenv("STT_API_URL", "").strip()
@@ -71,6 +73,7 @@ class Settings:
 
     # Session defaults
     max_history_turns: int = int(os.getenv("MAX_HISTORY_TURNS", "12"))
+    session_db_path: str = os.getenv("SESSION_DB_PATH", "data/sessions.sqlite")
 
     def __post_init__(self) -> None:
         if self.cors_origins is None:

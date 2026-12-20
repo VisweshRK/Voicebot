@@ -34,3 +34,16 @@ dist/
 
 # Docker local data
 langflow-data/
+
+# Local conversation, customer and speech artifacts
+data/customers.csv
+data/orders.csv
+data/whatsapp_outbox.jsonl
+data/sessions*
+data/turns/
+data/logs/
+data/*.jsonl
+stt/tests/audio/*
+!stt/tests/audio/.gitkeep
+.run/
+.models/

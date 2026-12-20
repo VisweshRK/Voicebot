@@ -82,4 +82,4 @@ class HealthResponse(BaseModel):
     status: str
     app_name: str
     services: dict[str, ServiceStatus] = Field(default_factory=dict)
-    session_storage: str = "in-memory (resets on server restart)"
+    session_storage: str = "SQLite when configured, otherwise in-memory"
