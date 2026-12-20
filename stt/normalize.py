@@ -27,9 +27,27 @@ def romanize(word):
     return re.sub(r"[^a-z]", "", result)
 
 def simple_roman(word):
-    # Common colloquial spellings used by the sales team.
-    return {"எனக்கு": "enakku", "என்னக்கு": "enakku", "ஒரு": "oru", "வேணும்": "venum",
-            "வேண்டும்": "venum", "குள்ள": "kulla", "உள்ள": "ulla"}.get(word, romanize(word))
+    # Common colloquial Tanglish spellings used by the sales team & SraVaani.
+    return {
+        "எனக்கு": "enakku", "என்னக்கு": "enakku", "ஒரு": "oru", "வேணும்": "venum",
+        "வேண்டும்": "venum", "வேணாம்": "venam", "வேண்டாம்": "vendam",
+        "குள்ள": "kulla", "உள்ள": "ulla", "இருக்கா": "irukka", "இருக்கு": "irukku",
+        "இருக்கேன்": "irukken", "இருக்கீங்க": "irukeenga", "இருக்கானு": "irukka",
+        "எவ்வளவு": "evlo", "எவ்ளோ": "evlo", "என்ன": "enna", "என்னது": "ennadhu",
+        "நீங்க": "neenga", "நீ": "nee", "நான்": "naan", "உன்": "un", "உங்க": "unga",
+        "பேர்": "peru", "பெயர்": "peru", "யார்": "yaar", "யாரு": "yaaru",
+        "கூட": "kooda", "கிட்ட": "kitta", "பேசுறீங்க": "pesuringa", "பேசுங்க": "pesunga",
+        "பேசிட்டு": "pesittu", "பேசுற": "pesura", "சொல்லுங்க": "sollunga", "சொன்னேன்": "sonnen",
+        "பண்ணுங்க": "pannunga", "பண்ணலாம்": "pannalam", "பார்க்கலாம்": "paakalam",
+        "பாக்கலாம்": "paakalam", "வேற": "vera", "வேறு": "vera", "இந்த": "indha",
+        "இது": "idhu", "அது": "adhu", "இதை": "idha", "அதை": "adha", "விட": "vida",
+        "ரொம்ப": "romba", "கொஞ்சம்": "konjam", "நல்ல": "nalla", "பெருசா": "perusa",
+        "சின்ன": "chinna", "முன்னாடி": "munnadi", "எப்படி": "eppadi", "எப்போ": "eppo",
+        "ஹலோ": "hello", "ஹாய்": "hi", "வணக்கம்": "vanakkam", "நன்றி": "nandri",
+        "சரி": "seri", "இல்ல": "illa", "இல்லை": "illa", "ஆமா": "aama",
+        "பட்ஜெட்குள்ள": "budget kulla", "தௌசண்ட்குள்ள": "thousand kulla",
+        "டுவெண்ட்டிதௌசண்ட்குள்ள": "20000 kulla",
+    }.get(word, romanize(word))
 
 variants = {}
 for canonical, words in LEXICON.items():
@@ -108,6 +126,37 @@ def normalize_text(raw: str) -> str:
             out.append(variants[match[0]] if match else token)
         elif re.fullmatch(r"[a-z]+(?:-[a-z]+)*|\d+(?:\.\d+)?", token):
             out.append(token)
+        i += 1
+    return _collapse_spoken_numbers(" ".join(out))
+
+
+def _collapse_spoken_numbers(text: str) -> str:
+    """Turn normalized English number phrases like 'twenty thousand' -> '20000'."""
+    tokens = text.split()
+    out: list[str] = []
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        val = EN_NUM.get(tok)
+        if val is not None and (i + 1 < len(tokens) and tokens[i + 1] in {"thousand", "lakh", "lakhs", "k", "seater"}):
+            if 20 <= val <= 90 and val % 10 == 0 and i + 2 < len(tokens) and 0 < EN_NUM.get(tokens[i + 1], 0) < 10:
+                val += EN_NUM[tokens[i + 1]]
+                i += 1
+            nxt = tokens[i + 1]
+            if nxt in {"thousand", "k"}:
+                out.append(str(val * 1000))
+                i += 2
+                continue
+            if nxt in {"lakh", "lakhs"}:
+                out.append(str(val * 100000))
+                i += 2
+                continue
+            if nxt == "seater":
+                out.append(f"{val}")
+                out.append("seater")
+                i += 2
+                continue
+        out.append(tok)
         i += 1
     return " ".join(out)
 
