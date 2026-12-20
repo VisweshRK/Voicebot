@@ -21,6 +21,8 @@ _SYNONYMS = {
 
 def _tokens(text: str) -> list[str]:
     words = re.findall(r"[a-z0-9\u0b80-\u0bff]+", text.lower())
+    words = [{"sofas": "sofa", "beds": "bed", "chairs": "chair", "wardrobes": "wardrobe",
+              "desks": "desk", "tables": "table"}.get(word, word) for word in words]
     return words + [extra for word in words for extra in _SYNONYMS.get(word, "").split()]
 
 
@@ -56,4 +58,6 @@ class LocalCatalogue:
             return result
 
         ranked = [(p, score(p)) for p in candidates]
+        if terms:
+            ranked = [(p, value) for p, value in ranked if value > 0]
         return sorted(ranked, key=lambda item: (-item[1], item[0].product_id))[:limit]

@@ -14,7 +14,7 @@ from app.services.session_service import SessionContext, SessionService
 logger = logging.getLogger(__name__)
 
 _CATEGORY_PATTERNS: list[tuple[str, str]] = [
-    (r"\bdining\s*(?:table|set)s?\b|\bdining\b", "dining table"),
+    (r"\bdining\s*(?:table|set)s?\b|\bdining\b(?!\s+chairs?\b)", "dining table"),
     (r"\bstudy\s*(?:table|desk)s?\b|\bwork\s*desk\b|\bwriting\s*table\b|\bdesks?\b", "study table"),
     (r"\bwardrobes?\b|\bcupboards?\b|\balmirah?s?\b", "wardrobe"),
     (r"\bsofas?\b|\bcouch\b|\bsectional\b", "sofa"),
@@ -137,6 +137,10 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
     if re.search(r"\b(?:previous\s*product|last\s*product|before\s*one|munnadi\s*irundha)\b", low):
         intent.refers_to_previous = True
         intent.intent = "previous"
+
+    if re.search(r"\b(?:second\s*(?:one|product)|rendavadhu|rendaavadhu)\b", low):
+        intent.refers_to_previous = True
+        intent.intent = "second"
 
     if re.search(r"\b(?:indha\s*rendu|which\s*(?:one\s*)?is\s*better|compare|better|difference)\b", low):
         intent.wants_comparison = True
@@ -323,14 +327,15 @@ class ConversationService:
         session = self._sessions.get_or_create(session_id)
         warnings: list[str] = []
 
-        # 1. Extract intent (prefer LLM if configured, fall back cleanly to rules)
-        intent = await self._llm.extract_intent(
-            user_message=user_message,
-            session_context=session.active_filters(),
-            history=session.history,
-        )
-        if intent is None:
-            intent = rule_based_extract_intent(user_message, session)
+        # Recognised constraints and follow-ups are resolved consistently by rules.
+        intent = rule_based_extract_intent(user_message, session)
+        if (intent.intent == "search" and not intent.category and not intent.max_price
+                and not intent.colour and not intent.material and not intent.refers_to_previous):
+            fallback_intent = await self._llm.extract_intent(
+                user_message=user_message, session_context=session.active_filters(), history=session.history,
+            )
+            if fallback_intent is not None:
+                intent = fallback_intent
 
         if language:
             lang_low = language.strip().lower()
@@ -371,8 +376,8 @@ class ConversationService:
         retrieval_source = "none"
         retrieval_error: Optional[str] = None
 
-        if intent.intent == "previous":
-            prev_product = session.get_product_by_id(session.previous_product_id)
+        if intent.intent in {"previous", "second"}:
+            prev_product = (session.last_products[1] if len(session.last_products) > 1 else None) if intent.intent == "second" else session.get_product_by_id(session.previous_product_id)
             if prev_product is None:
                 # Ambiguous reference — ask for clarification instead of guessing
                 msg = (

@@ -14,9 +14,14 @@ logger = logging.getLogger(__name__)
 @dataclass
 class STTResult:
     raw_text: str = ""
+    normalized_text: Optional[str] = None
     language: Optional[str] = None
     status: str = "error"  # ok | empty | unconfigured | error
     error: Optional[str] = None
+
+    @property
+    def conversation_text(self) -> str:
+        return self.normalized_text if self.normalized_text is not None else self.raw_text
 
 
 class STTClient:
@@ -76,11 +81,12 @@ class STTClient:
         lang_field = self._settings.stt_language_field
         status_field = self._settings.stt_status_field
 
-        raw_text = str(payload.get(text_field) or payload.get("text") or "").strip()
+        selected_text = str(payload.get(text_field) or "").strip()
+        raw_text = str(payload.get("raw_text") or selected_text).strip()
         language = payload.get(lang_field)
         svc_status = str(payload.get(status_field) or ("ok" if raw_text else "empty")).lower()
 
-        if not raw_text:
+        if not selected_text:
             return STTResult(raw_text="", language=language, status="empty", error="Could not hear any speech clearly.")
 
-        return STTResult(raw_text=raw_text, language=language, status=svc_status)
+        return STTResult(raw_text=raw_text, normalized_text=selected_text, language=language, status=svc_status)

@@ -72,6 +72,7 @@ class Settings:
 
     # Session defaults
     max_history_turns: int = int(os.getenv("MAX_HISTORY_TURNS", "12"))
+    session_db_path: str = os.getenv("SESSION_DB_PATH", "data/sessions.sqlite")
 
     def __post_init__(self) -> None:
         if self.cors_origins is None:
