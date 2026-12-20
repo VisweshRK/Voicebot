@@ -1,0 +1,21 @@
+# Person 2 - LLM & Voice Response module (llm_tts)
+# Python 3.10+ (developed and tested on Python 3.12, Windows 11, uv-managed .venv)
+# Install with:  uv pip install -r requirements.txt   (or: pip install -r requirements.txt)
+
+# --- runtime (required) ------------------------------------------------------
+# Edge TTS: working neural TTS backend (Tamil voices, needs internet)
+edge-tts>=7.0
+# WAV reading/writing + MP3 -> WAV decoding (libsndfile) and merging sentence audio
+soundfile>=0.12
+numpy>=1.26
+
+# --- optional: IndicF5 primary backend (ai4bharat/IndicF5) ------------------
+# The complete adapter is included and auto-detected; it is skipped (with the
+# exact missing reasons shown by `python -m llm_tts status`) until ALL of these
+# are available: an accepted Hugging Face licence + HF token, a short Tamil
+# reference clip + transcript, and the two packages below. CPU synthesis is slow.
+# torch>=2.2
+# transformers>=4.46
+
+# --- development / tests -----------------------------------------------------
+pytest>=8.0

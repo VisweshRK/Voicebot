@@ -1,0 +1,2230 @@
+{
+  "generated_at": "2026-12-20T17:50:24",
+  "backend": "llama-server",
+  "model": "Qwen3-1.7B-Q4_K_M.gguf",
+  "prompt_variant": "final",
+  "guard_enabled": true,
+  "speak": true,
+  "totals": {
+    "scenarios": 15,
+    "scenarios_passed": 15,
+    "turns": 16,
+    "turns_passed": 16,
+    "checks": 136,
+    "checks_passed": 136,
+    "llm_turns": 14,
+    "llm_first_pass": 11,
+    "llm_repaired_or_fallback": 3,
+    "avg_llm_latency_s": 2.047,
+    "max_llm_latency_s": 3.622,
+    "avg_wall_s": 2.959,
+    "audio_files": 16,
+    "audio_backends": [
+      "edge-tts"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "01",
+      "roadmap": true,
+      "title": "Vague request -> gather requirements",
+      "requirement": "'Oru sofa venum' -> ask about requirements (budget, seating) instead of guessing",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "01",
+          "turn_index": 1,
+          "user_text": "Oru sofa venum",
+          "assistant_text": "Sure sir! Budget kulla irukkura, 2-seater venuma illa 3-seater venuma?",
+          "needs_clarification": true,
+          "play": "clarify",
+          "retrieved_ids": [],
+          "context": {
+            "category": "sofa"
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Sure sir! Budget kulla irukkura, 2-seater venuma illa 3-seater venuma?",
+            "needs_clarification": true,
+            "backend": "llama-server",
+            "latency_s": 1.0957267000339925,
+            "first_token_s": 0.29359529993962497,
+            "used_fallback": false,
+            "error": null,
+            "play": "clarify",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_01_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 7.128,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Sure sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\e094e23049ba381e38df.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.411,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Budget kulla irukkura, 2-seater venuma illa 3-seater venuma?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ecd6776ac486a581cf0a.wav",
+                "backend": "edge-tts",
+                "duration_s": 5.136,
+                "latency_s": 0.018,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_budget",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_seating",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_question",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 1.11,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "roadmap": true,
+      "title": "Budget -> recommend within 20k",
+      "requirement": "'20k kulla irukanum' -> budget captured, suggests only sofas within 20,000",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "02",
+          "turn_index": 1,
+          "user_text": "20k kulla irukanum",
+          "assistant_text": "Puriyudhu sir! 20,000-kulla irukkura sofa options paakalam. Ungaloda Snug 2-Seater Loveseat - teal fabric, price 14,999 rupees. Idhu ungalukku suit aaguma?",
+          "needs_clarification": false,
+          "play": "recommend",
+          "retrieved_ids": [
+            "L1",
+            "S3",
+            "S1",
+            "S4"
+          ],
+          "context": {
+            "budget": 20000,
+            "category": "sofa"
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Puriyudhu sir! 20,000-kulla irukkura sofa options paakalam. Ungaloda Snug 2-Seater Loveseat - teal fabric, price 14,999 rupees. Idhu ungalukku suit aaguma?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 2.198276000097394,
+            "first_token_s": 0.5076930000213906,
+            "used_fallback": false,
+            "error": null,
+            "play": "recommend",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_02_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 15.648,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Puriyudhu sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ce76a8001152484ad928.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "20,000-kulla irukkura sofa options paakalam.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\6b89893eb145b997786d.wav",
+                "backend": "edge-tts",
+                "duration_s": 3.984,
+                "latency_s": 0.016,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Ungaloda Snug 2-Seater Loveseat - teal fabric, price 14,999 rupees.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\4d15dc7e288706ef5a86.wav",
+                "backend": "edge-tts",
+                "duration_s": 7.368,
+                "latency_s": 0.015,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 3,
+                "text": "Idhu ungalukku suit aaguma?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\abedc8794da5cd64c0be.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.064,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "exact_required_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "recommends_within_budget",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_over_budget_product",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 2.239,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "roadmap": true,
+      "title": "Seating preference -> 3-seaters only",
+      "requirement": "'Three seater venum' -> 3-seater recommendation (no 2-seater), exact price",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "03",
+          "turn_index": 1,
+          "user_text": "Three seater venum",
+          "assistant_text": "Ungaloda sir! 3-seater venuma illa Cozy Nest 3-Seater Sofa - brown colour, fabric, price 15,499 rupees. Idhu ungalukku suit aaguma?",
+          "needs_clarification": false,
+          "play": "recommend",
+          "retrieved_ids": [
+            "S3",
+            "S1",
+            "S4"
+          ],
+          "context": {
+            "budget": 20000,
+            "category": "sofa",
+            "seating": 3
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Ungaloda sir! 3-seater venuma illa Cozy Nest 3-Seater Sofa - brown colour, fabric, price 15,499 rupees. Idhu ungalukku suit aaguma?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 1.8117672000080347,
+            "first_token_s": 0.404556900030002,
+            "used_fallback": false,
+            "error": null,
+            "play": "recommend",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_03_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 14.328,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Ungaloda sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\b78ba1c39fa353c3ac97.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 2.666,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "3-seater venuma illa Cozy Nest 3-Seater Sofa - brown colour, fabric, price 15,499 rupees.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\175440c7629470d1cf2f.wav",
+                "backend": "edge-tts",
+                "duration_s": 10.152,
+                "latency_s": 2.461,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Idhu ungalukku suit aaguma?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\abedc8794da5cd64c0be.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.064,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "exact_required_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "recommends_three_seater",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_two_seater_offer",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 5.674,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "roadmap": true,
+      "title": "Style preference -> modern sofas",
+      "requirement": "'Konjam modern-ah irukanum' -> modern 3-seater within budget",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "04",
+          "turn_index": 1,
+          "user_text": "Konjam modern-ah irukanum",
+          "assistant_text": "Modern-ah sir! Metro Modern 3-seater sofa (grey fabric, 18,999 rupees) - stylish, within budget. Ocean Blue 3-seater sofa (blue fabric, 19,999 rupees) also available. Idhu ungalukku suit aaguma?",
+          "needs_clarification": false,
+          "play": "recommend",
+          "retrieved_ids": [
+            "S1",
+            "S4"
+          ],
+          "context": {
+            "budget": 20000,
+            "category": "sofa",
+            "seating": 3,
+            "style": "modern",
+            "current_product": {
+              "id": "S3",
+              "name": "Cozy Nest 3-Seater Sofa",
+              "category": "sofa",
+              "description": "Cosy 3-seater sofa in warm brown fabric with deep cushioning, ideal for small families looking for a budget-friendly everyday sofa.",
+              "price": 15499,
+              "colour": "brown",
+              "material": "fabric",
+              "dimensions": "200 x 88 x 82 cm",
+              "seating_capacity": 3,
+              "availability": "in stock",
+              "image_url": "/images/products/S3.jpg"
+            },
+            "previous_products": [
+              {
+                "id": "S3",
+                "name": "Cozy Nest 3-Seater Sofa",
+                "category": "sofa",
+                "description": "Cosy 3-seater sofa in warm brown fabric with deep cushioning, ideal for small families looking for a budget-friendly everyday sofa.",
+                "price": 15499,
+                "colour": "brown",
+                "material": "fabric",
+                "dimensions": "200 x 88 x 82 cm",
+                "seating_capacity": 3,
+                "availability": "in stock",
+                "image_url": "/images/products/S3.jpg"
+              }
+            ]
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Modern-ah sir! Metro Modern 3-seater sofa (grey fabric, 18,999 rupees) - stylish, within budget. Ocean Blue 3-seater sofa (blue fabric, 19,999 rupees) also available. Idhu ungalukku suit aaguma?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 2.461806300096214,
+            "first_token_s": 0.4759274000534788,
+            "used_fallback": false,
+            "error": null,
+            "play": "recommend",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_04_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 22.512,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Modern-ah sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\4c06a530767a668a0573.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 1.235,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Metro Modern 3-seater sofa (grey fabric, 18,999 rupees) - stylish, within budget.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\bd322ef3e85c1ea702dd.wav",
+                "backend": "edge-tts",
+                "duration_s": 9.432,
+                "latency_s": 3.626,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Ocean Blue 3-seater sofa (blue fabric, 19,999 rupees) also available.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\bc15b76f09d44509f634.wav",
+                "backend": "edge-tts",
+                "duration_s": 8.784,
+                "latency_s": 2.22,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 3,
+                "text": "Idhu ungalukku suit aaguma?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\abedc8794da5cd64c0be.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.064,
+                "latency_s": 0.003,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "exact_required_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "recommends_modern",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "acknowledges_style",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 7.691,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "roadmap": true,
+      "title": "Too costly -> genuine cheaper alternative",
+      "requirement": "'Idhu romba costly' -> offers a strictly cheaper sofa (Cozy Nest 15,499), never a costlier one as cheap",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "05",
+          "turn_index": 1,
+          "user_text": "Idhu romba costly-ah irukku. Vera edhavadhu irukka?",
+          "assistant_text": "Puriyudhu sir! Idha vida cheap-ah vera option Cozy Nest 3-Seater Sofa, price 15,499 rupees, brown colour-la irukku. Idha paakalama?",
+          "needs_clarification": false,
+          "play": "cheaper",
+          "retrieved_ids": [
+            "S3",
+            "S1",
+            "S4",
+            "S5",
+            "S2"
+          ],
+          "context": {
+            "budget": 20000,
+            "category": "sofa",
+            "seating": 3,
+            "current_product": {
+              "id": "S1",
+              "name": "Metro Modern 3-Seater Sofa",
+              "category": "sofa",
+              "description": "Modern 3-seater sofa with clean lines, soft grey fabric upholstery and a comfortable cushioned back. A stylish everyday choice for a modern living room.",
+              "price": 18999,
+              "colour": "grey",
+              "material": "fabric",
+              "dimensions": "210 x 90 x 85 cm",
+              "seating_capacity": 3,
+              "availability": "in stock",
+              "image_url": "/images/products/S1.jpg"
+            },
+            "previous_products": [
+              {
+                "id": "S1",
+                "name": "Metro Modern 3-Seater Sofa",
+                "category": "sofa",
+                "description": "Modern 3-seater sofa with clean lines, soft grey fabric upholstery and a comfortable cushioned back. A stylish everyday choice for a modern living room.",
+                "price": 18999,
+                "colour": "grey",
+                "material": "fabric",
+                "dimensions": "210 x 90 x 85 cm",
+                "seating_capacity": 3,
+                "availability": "in stock",
+                "image_url": "/images/products/S1.jpg"
+              }
+            ]
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Puriyudhu sir! Idha vida cheap-ah vera option Cozy Nest 3-Seater Sofa, price 15,499 rupees, brown colour-la irukku. Idha paakalama?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 1.9507454000413418,
+            "first_token_s": 0.5880188000155613,
+            "used_fallback": false,
+            "error": null,
+            "play": "cheaper",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_05_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 14.4,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Puriyudhu sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ce76a8001152484ad928.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.003,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Idha vida cheap-ah vera option Cozy Nest 3-Seater Sofa, price 15,499 rupees, brown colour-la irukku.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\190eb039f35fa12ea34c.wav",
+                "backend": "edge-tts",
+                "duration_s": 10.416,
+                "latency_s": 2.253,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Idha paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\a01d699a57a95343da3e.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.003,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "exact_required_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "names_cheaper_option",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_costlier_as_cheap",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 3.877,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "roadmap": true,
+      "title": "Another colour -> product reference resolved",
+      "requirement": "'Vera colour la irukka?' -> resolves 'idhu' to the current product (Metro, grey) and offers other colours",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "06",
+          "turn_index": 1,
+          "user_text": "Idhu grey-la dhaan irukka? Vera colour la irukka?",
+          "assistant_text": "Idha grey-la dhaan irukkura, ungalukku Ocean Blue 3-Seater Sofa (19,999 rupees) paakalama? Idhu ungalukku suit aaguma?",
+          "needs_clarification": false,
+          "play": "colour",
+          "retrieved_ids": [
+            "S1",
+            "S4",
+            "S5",
+            "S3",
+            "S2"
+          ],
+          "context": {
+            "category": "sofa",
+            "colour": "grey",
+            "current_product": {
+              "id": "S1",
+              "name": "Metro Modern 3-Seater Sofa",
+              "category": "sofa",
+              "description": "Modern 3-seater sofa with clean lines, soft grey fabric upholstery and a comfortable cushioned back. A stylish everyday choice for a modern living room.",
+              "price": 18999,
+              "colour": "grey",
+              "material": "fabric",
+              "dimensions": "210 x 90 x 85 cm",
+              "seating_capacity": 3,
+              "availability": "in stock",
+              "image_url": "/images/products/S1.jpg"
+            },
+            "previous_products": [
+              {
+                "id": "S1",
+                "name": "Metro Modern 3-Seater Sofa",
+                "category": "sofa",
+                "description": "Modern 3-seater sofa with clean lines, soft grey fabric upholstery and a comfortable cushioned back. A stylish everyday choice for a modern living room.",
+                "price": 18999,
+                "colour": "grey",
+                "material": "fabric",
+                "dimensions": "210 x 90 x 85 cm",
+                "seating_capacity": 3,
+                "availability": "in stock",
+                "image_url": "/images/products/S1.jpg"
+              }
+            ]
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Idha grey-la dhaan irukkura, ungalukku Ocean Blue 3-Seater Sofa (19,999 rupees) paakalama? Idhu ungalukku suit aaguma?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 1.9722371000098065,
+            "first_token_s": 0.6127209999831393,
+            "used_fallback": false,
+            "error": null,
+            "play": "colour",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_06_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 12.096,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Idha grey-la dhaan irukkura, ungalukku Ocean Blue 3-Seater Sofa (19,999 rupees) paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ce958e91203005c4c241.wav",
+                "backend": "edge-tts",
+                "duration_s": 9.912,
+                "latency_s": 2.519,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Idhu ungalukku suit aaguma?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\abedc8794da5cd64c0be.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.064,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "exact_required_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "offers_other_colour",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "mentions_a_colour",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 4.041,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "roadmap": true,
+      "title": "Bigger than current -> larger option",
+      "requirement": "'Idha vida perusa edhavadhu?' -> compares with Snug 2-seater and offers a 3-seater with exact price",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "07",
+          "turn_index": 1,
+          "user_text": "Idha vida perusa edhavadhu irukka?",
+          "assistant_text": "Idha vida big-ah irukkura Grand Family 3-Seater Sofa, price 21,999 rupees, beige colour-la irukku. Idha paakalama?",
+          "needs_clarification": false,
+          "play": "larger",
+          "retrieved_ids": [
+            "L1",
+            "S3",
+            "S1",
+            "S4",
+            "S5"
+          ],
+          "context": {
+            "category": "sofa",
+            "current_product": {
+              "id": "L1",
+              "name": "Snug 2-Seater Loveseat",
+              "category": "sofa",
+              "description": "Compact 2-seater loveseat in teal fabric, perfect for small apartments and balconies.",
+              "price": 14999,
+              "colour": "teal",
+              "material": "fabric",
+              "dimensions": "150 x 85 x 80 cm",
+              "seating_capacity": 2,
+              "availability": "in stock",
+              "image_url": "/images/products/L1.jpg"
+            },
+            "previous_products": [
+              {
+                "id": "L1",
+                "name": "Snug 2-Seater Loveseat",
+                "category": "sofa",
+                "description": "Compact 2-seater loveseat in teal fabric, perfect for small apartments and balconies.",
+                "price": 14999,
+                "colour": "teal",
+                "material": "fabric",
+                "dimensions": "150 x 85 x 80 cm",
+                "seating_capacity": 2,
+                "availability": "in stock",
+                "image_url": "/images/products/L1.jpg"
+              }
+            ]
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Idha vida big-ah irukkura Grand Family 3-Seater Sofa, price 21,999 rupees, beige colour-la irukku. Idha paakalama?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 1.8320979999843985,
+            "first_token_s": 0.6088053999701515,
+            "used_fallback": false,
+            "error": null,
+            "play": "larger",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_07_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 12.48,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Idha vida big-ah irukkura Grand Family 3-Seater Sofa, price 21,999 rupees, beige colour-la irukku.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\9904a8b0e7adfe053f5b.wav",
+                "backend": "edge-tts",
+                "duration_s": 10.488,
+                "latency_s": 3.267,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Idha paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\a01d699a57a95343da3e.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "offers_bigger_sofa",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "mentions_size_upgrade",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 4.762,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "roadmap": true,
+      "title": "Recall earlier product",
+      "requirement": "'Adhu venam, munnadi kaamicha model...' -> recalls Metro Modern 3-Seater Sofa (18,999) from context",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "08",
+          "turn_index": 1,
+          "user_text": "Adhu venam, munnadi kaamicha model nalla irundhuchu.",
+          "assistant_text": "Puriyudhu sir! Metro Modern 3-seater sofa (grey, fabric) - price 18,999 rupees. Idha paakalama?",
+          "needs_clarification": false,
+          "play": "recall",
+          "retrieved_ids": [],
+          "context": {
+            "category": "sofa",
+            "current_product": {
+              "id": "S2",
+              "name": "Urban Charcoal 3-Seater Sofa",
+              "category": "sofa",
+              "description": "Modern 3-seater sofa in premium charcoal velvet with a plush high-back design. A bold centrepiece for contemporary living rooms.",
+              "price": 24500,
+              "colour": "charcoal",
+              "material": "velvet",
+              "dimensions": "220 x 92 x 90 cm",
+              "seating_capacity": 3,
+              "availability": "in stock",
+              "image_url": "/images/products/S2.jpg"
+            },
+            "previous_products": [
+              {
+                "id": "S1",
+                "name": "Metro Modern 3-Seater Sofa",
+                "category": "sofa",
+                "description": "Modern 3-seater sofa with clean lines, soft grey fabric upholstery and a comfortable cushioned back. A stylish everyday choice for a modern living room.",
+                "price": 18999,
+                "colour": "grey",
+                "material": "fabric",
+                "dimensions": "210 x 90 x 85 cm",
+                "seating_capacity": 3,
+                "availability": "in stock",
+                "image_url": "/images/products/S1.jpg"
+              },
+              {
+                "id": "S2",
+                "name": "Urban Charcoal 3-Seater Sofa",
+                "category": "sofa",
+                "description": "Modern 3-seater sofa in premium charcoal velvet with a plush high-back design. A bold centrepiece for contemporary living rooms.",
+                "price": 24500,
+                "colour": "charcoal",
+                "material": "velvet",
+                "dimensions": "220 x 92 x 90 cm",
+                "seating_capacity": 3,
+                "availability": "in stock",
+                "image_url": "/images/products/S2.jpg"
+              }
+            ]
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Puriyudhu sir! Metro Modern 3-seater sofa (grey, fabric) - price 18,999 rupees. Idha paakalama?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 1.4219831000082195,
+            "first_token_s": 0.38854700000956655,
+            "used_fallback": false,
+            "error": null,
+            "play": "recall",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_08_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 12.192,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Puriyudhu sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ce76a8001152484ad928.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Metro Modern 3-seater sofa (grey, fabric) - price 18,999 rupees.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\975280933bb14a3dcbc7.wav",
+                "backend": "edge-tts",
+                "duration_s": 8.208,
+                "latency_s": 0.017,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Idha paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\a01d699a57a95343da3e.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "recalls_metro",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 1.46,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "roadmap": true,
+      "title": "Unclear speech -> ask to repeat",
+      "requirement": "Unclear / empty speech -> politely ask the customer to repeat (no LLM call, no invented answer)",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "09",
+          "turn_index": 1,
+          "user_text": "uhmm ... ka ... th ...",
+          "assistant_text": "Sorry sir, enakku konjam puriyala. Konjam clear-ah, once more sollunga?",
+          "needs_clarification": true,
+          "play": "repeat",
+          "retrieved_ids": [],
+          "context": {},
+          "final": {
+            "type": "final",
+            "assistant_text": "Sorry sir, enakku konjam puriyala. Konjam clear-ah, once more sollunga?",
+            "needs_clarification": true,
+            "backend": "guard",
+            "latency_s": 0.0013469000114127994,
+            "first_token_s": null,
+            "used_fallback": false,
+            "error": null,
+            "play": "repeat",
+            "attempts": 0,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_09_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 5.88,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Sorry sir, enakku konjam puriyala.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\596221dc052807a19bc9.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.808,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Konjam clear-ah, once more sollunga?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\229de6f2fac6b02a59d8.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.952,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_to_repeat",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_llm_call",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 0.021,
+          "passed": true,
+          "first_pass": true,
+          "backend": "guard"
+        },
+        {
+          "scenario_id": "09",
+          "turn_index": 2,
+          "user_text": "",
+          "assistant_text": "Sorry sir, enakku konjam puriyala. Konjam clear-ah, once more sollunga?",
+          "needs_clarification": true,
+          "play": "repeat",
+          "retrieved_ids": [],
+          "context": {},
+          "final": {
+            "type": "final",
+            "assistant_text": "Sorry sir, enakku konjam puriyala. Konjam clear-ah, once more sollunga?",
+            "needs_clarification": true,
+            "backend": "guard",
+            "latency_s": 0.0009219999192282557,
+            "first_token_s": null,
+            "used_fallback": false,
+            "error": null,
+            "play": "repeat",
+            "attempts": 0,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_09_turn_2.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 5.88,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Sorry sir, enakku konjam puriyala.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\596221dc052807a19bc9.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.808,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Konjam clear-ah, once more sollunga?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\229de6f2fac6b02a59d8.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.952,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_to_repeat_empty_speech",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_llm_call",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 0.018,
+          "passed": true,
+          "first_pass": true,
+          "backend": "guard"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "roadmap": true,
+      "title": "Product not found -> honest unavailability",
+      "requirement": "'King size water bed venum. Irukka?' -> says it is not available, invents no product or price",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "10",
+          "turn_index": 1,
+          "user_text": "Enakku oru king size water bed venum. Irukka?",
+          "assistant_text": "Sorry sir, ippo bed options edhuvum stock-la illa. Vera category illa budget la paakalama?",
+          "needs_clarification": true,
+          "play": "unavailable",
+          "retrieved_ids": [],
+          "context": {
+            "category": "bed"
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Sorry sir, ippo bed options edhuvum stock-la illa. Vera category illa budget la paakalama?",
+            "needs_clarification": true,
+            "backend": "fallback",
+            "latency_s": 2.6068259000312537,
+            "first_token_s": 0.297785900067538,
+            "used_fallback": true,
+            "error": null,
+            "play": "unavailable",
+            "guard_fallback": true,
+            "attempts": 2,
+            "rejected": [
+              [
+                "missing_refusal"
+              ],
+              [
+                "missing_refusal"
+              ]
+            ],
+            "repaired": true,
+            "guard_issues": [
+              "missing_refusal"
+            ],
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_10_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 7.2,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Sorry sir, ippo bed options edhuvum stock-la illa.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\4294ee931da8a01d3c37.wav",
+                "backend": "edge-tts",
+                "duration_s": 3.984,
+                "latency_s": 0.017,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Vera category illa budget la paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\0b8ed49e77cc1c688062.wav",
+                "backend": "edge-tts",
+                "duration_s": 3.096,
+                "latency_s": 0.018,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "says_not_available",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_invented_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_parroting",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_follow_up",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 3.044,
+          "passed": true,
+          "first_pass": false,
+          "backend": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "roadmap": false,
+      "title": "Too costly but NO cheaper option",
+      "requirement": "Current product is already the cheapest -> honestly says no cheaper option, never labels a costlier one as cheap",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "11",
+          "turn_index": 1,
+          "user_text": "Idhu romba costly-ah irukku. Vera edhavadhu irukka?",
+          "assistant_text": "Puriyudhu sir! Indha list-la idha vida cheap-ah vera option illa. Budget konjam kooda pannalama, illa vera category la paakalama?",
+          "needs_clarification": true,
+          "play": "no_cheaper",
+          "retrieved_ids": [
+            "S3",
+            "S1",
+            "S4",
+            "S5",
+            "S2"
+          ],
+          "context": {
+            "category": "sofa",
+            "seating": 3,
+            "current_product": {
+              "id": "S3",
+              "name": "Cozy Nest 3-Seater Sofa",
+              "category": "sofa",
+              "description": "Cosy 3-seater sofa in warm brown fabric with deep cushioning, ideal for small families looking for a budget-friendly everyday sofa.",
+              "price": 15499,
+              "colour": "brown",
+              "material": "fabric",
+              "dimensions": "200 x 88 x 82 cm",
+              "seating_capacity": 3,
+              "availability": "in stock",
+              "image_url": "/images/products/S3.jpg"
+            },
+            "previous_products": [
+              {
+                "id": "S3",
+                "name": "Cozy Nest 3-Seater Sofa",
+                "category": "sofa",
+                "description": "Cosy 3-seater sofa in warm brown fabric with deep cushioning, ideal for small families looking for a budget-friendly everyday sofa.",
+                "price": 15499,
+                "colour": "brown",
+                "material": "fabric",
+                "dimensions": "200 x 88 x 82 cm",
+                "seating_capacity": 3,
+                "availability": "in stock",
+                "image_url": "/images/products/S3.jpg"
+              }
+            ]
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Puriyudhu sir! Indha list-la idha vida cheap-ah vera option illa. Budget konjam kooda pannalama, illa vera category la paakalama?",
+            "needs_clarification": true,
+            "backend": "llama-server",
+            "latency_s": 1.8111634000670165,
+            "first_token_s": 0.5888494000537321,
+            "used_fallback": false,
+            "error": null,
+            "play": "no_cheaper",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_11_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 10.68,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Puriyudhu sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ce76a8001152484ad928.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.004,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Indha list-la idha vida cheap-ah vera option illa.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\cc0caac535144302c749.wav",
+                "backend": "edge-tts",
+                "duration_s": 3.624,
+                "latency_s": 0.017,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Budget konjam kooda pannalama, illa vera category la paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\d07feb722af12e4c83d1.wav",
+                "backend": "edge-tts",
+                "duration_s": 4.944,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "honest_no_cheaper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_costlier_as_cheap",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 1.847,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "roadmap": false,
+      "title": "Budget below every option",
+      "requirement": "12k budget for a 3-seater -> says the cheapest (Cozy Nest 15,499) is above budget and asks about increasing it",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "12",
+          "turn_index": 1,
+          "user_text": "12k kulla three seater sofa venum",
+          "assistant_text": "Puriyudhu sir! Indha list-la idha vida cheap-ah vera option illa. Cozy Nest 3-Seater Sofa, price 15,499 rupees. Budget konjam kooda pannalama, illa vera category la paakalama?",
+          "needs_clarification": true,
+          "play": "over_budget",
+          "retrieved_ids": [
+            "S3",
+            "S1",
+            "S4"
+          ],
+          "context": {
+            "budget": 12000,
+            "category": "sofa",
+            "seating": 3
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Puriyudhu sir! Indha list-la idha vida cheap-ah vera option illa. Cozy Nest 3-Seater Sofa, price 15,499 rupees. Budget konjam kooda pannalama, illa vera category la paakalama?",
+            "needs_clarification": true,
+            "backend": "llama-server",
+            "latency_s": 3.621690700063482,
+            "first_token_s": 0.4683682000031695,
+            "used_fallback": false,
+            "error": null,
+            "play": "over_budget",
+            "guard_fallback": false,
+            "attempts": 2,
+            "rejected": [
+              [
+                "missing_product",
+                "missing_price"
+              ]
+            ],
+            "repaired": true,
+            "guard_issues": [],
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_12_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 17.448,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Puriyudhu sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ce76a8001152484ad928.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.003,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Indha list-la idha vida cheap-ah vera option illa.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\cc0caac535144302c749.wav",
+                "backend": "edge-tts",
+                "duration_s": 3.624,
+                "latency_s": 0.007,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Cozy Nest 3-Seater Sofa, price 15,499 rupees.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\13a18de52723119b1ab5.wav",
+                "backend": "edge-tts",
+                "duration_s": 6.648,
+                "latency_s": 1.67,
+                "cached": false,
+                "error": null
+              },
+              {
+                "index": 3,
+                "text": "Budget konjam kooda pannalama, illa vera category la paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\d07feb722af12e4c83d1.wav",
+                "backend": "edge-tts",
+                "duration_s": 4.944,
+                "latency_s": 0.005,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "exact_required_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "names_cheapest_above_budget",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "honest_about_budget",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_question",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 5.333,
+          "passed": true,
+          "first_pass": false,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "roadmap": false,
+      "title": "Compare two dining tables",
+      "requirement": "'Compare pannunga' -> mentions both Compact 4-Seater Dining Table and Sheesham Wood 6-Seater Dining Table",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "13",
+          "turn_index": 1,
+          "user_text": "Indha rendu dining table-um compare pannunga.",
+          "assistant_text": "Indha rendu dining table-um compare pannunga sir! Puriyudhu sir, Compact 4-Seater Dining Table (22,499 rupees) and Sheesham Wood 6-Seater Dining Table (32,999 rupees). Idhu ungalukku suit aaguma?",
+          "needs_clarification": false,
+          "play": "compare",
+          "retrieved_ids": [
+            "T2",
+            "T1"
+          ],
+          "context": {
+            "category": "dining table"
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Indha rendu dining table-um compare pannunga sir! Puriyudhu sir, Compact 4-Seater Dining Table (22,499 rupees) and Sheesham Wood 6-Seater Dining Table (32,999 rupees). Idhu ungalukku suit aaguma?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 2.1787934999447316,
+            "first_token_s": 0.4227082999423146,
+            "used_fallback": false,
+            "error": null,
+            "play": "compare",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_13_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 19.776,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Indha rendu dining table-um compare pannunga sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\76068813754751702c74.wav",
+                "backend": "edge-tts",
+                "duration_s": 3.384,
+                "latency_s": 0.016,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Puriyudhu sir, Compact 4-Seater Dining Table (22,499 rupees) and Sheesham Wood 6-Seater Dining Table (32,999 rupees).",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\17eccc8527fc10b2c893.wav",
+                "backend": "edge-tts",
+                "duration_s": 14.088,
+                "latency_s": 0.021,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Idhu ungalukku suit aaguma?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\abedc8794da5cd64c0be.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.064,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "mentions_both_products",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_preference",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 2.218,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "roadmap": false,
+      "title": "Greeting",
+      "requirement": "'Vanakkam' -> greets warmly as Anbu and asks what furniture the customer is looking for",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "14",
+          "turn_index": 1,
+          "user_text": "Vanakkam",
+          "assistant_text": "Vanakkam sir! Naan Anbu, furniture sales assistant. Ungalukku enna furniture venum?",
+          "needs_clarification": true,
+          "play": "greeting",
+          "retrieved_ids": [],
+          "context": {},
+          "final": {
+            "type": "final",
+            "assistant_text": "Vanakkam sir! Naan Anbu, furniture sales assistant. Ungalukku enna furniture venum?",
+            "needs_clarification": true,
+            "backend": "fallback",
+            "latency_s": 2.053877899888903,
+            "first_token_s": 0.2736385999014601,
+            "used_fallback": true,
+            "error": null,
+            "play": "greeting",
+            "guard_fallback": true,
+            "attempts": 2,
+            "rejected": [
+              [
+                "missing_greeting_offer"
+              ],
+              [
+                "missing_greeting_offer"
+              ]
+            ],
+            "repaired": true,
+            "guard_issues": [
+              "missing_greeting_offer"
+            ],
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_14_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 7.584,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Vanakkam sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\e734724f3fbe8cb75497.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "Naan Anbu, furniture sales assistant.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\1ee2a216a78af668d7ec.wav",
+                "backend": "edge-tts",
+                "duration_s": 3.192,
+                "latency_s": 0.016,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Ungalukku enna furniture venum?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\9f512689507b389986fa.wav",
+                "backend": "edge-tts",
+                "duration_s": 2.28,
+                "latency_s": 0.012,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "greets_back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "asks_what_they_need",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 2.343,
+          "passed": true,
+          "first_pass": false,
+          "backend": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "roadmap": false,
+      "title": "Specific variant that exists",
+      "requirement": "'6 seater dining table venum' -> recommends Sheesham Wood 6-Seater Dining Table (32,999) when it is in the catalogue",
+      "passed": true,
+      "turns": [
+        {
+          "scenario_id": "15",
+          "turn_index": 1,
+          "user_text": "6 seater dining table venum",
+          "assistant_text": "Puriyudhu sir! 6-seater dining table option Sheesham Wood 6-Seater Dining Table - brown colour, sheesham wood, price 32,999 rupees. Idha paakalama?",
+          "needs_clarification": false,
+          "play": "recommend",
+          "retrieved_ids": [
+            "T1"
+          ],
+          "context": {
+            "category": "dining table",
+            "seating": 6
+          },
+          "final": {
+            "type": "final",
+            "assistant_text": "Puriyudhu sir! 6-seater dining table option Sheesham Wood 6-Seater Dining Table - brown colour, sheesham wood, price 32,999 rupees. Idha paakalama?",
+            "needs_clarification": false,
+            "backend": "llama-server",
+            "latency_s": 1.6450894000008702,
+            "first_token_s": 0.3082455999683589,
+            "used_fallback": false,
+            "error": null,
+            "play": "recommend",
+            "attempts": 1,
+            "repaired": false,
+            "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\scenarios\\scenario_15_turn_1.wav",
+            "audio_backend": "edge-tts",
+            "audio_duration_s": 14.64,
+            "audio_sample_rate": 24000,
+            "audio_error": null,
+            "merged": true,
+            "voice": "",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "Puriyudhu sir!",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\ce76a8001152484ad928.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 1,
+                "text": "6-seater dining table option Sheesham Wood 6-Seater Dining Table - brown colour, sheesham wood, price 32,999 rupees.",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\2806cfcbcb80007e8cc5.wav",
+                "backend": "edge-tts",
+                "duration_s": 10.656,
+                "latency_s": 0.017,
+                "cached": true,
+                "error": null
+              },
+              {
+                "index": 2,
+                "text": "Idha paakalama?",
+                "audio_path": "C:\\Users\\Krith\\Downloads\\llm and voice response\\outputs\\audio\\tts_cache\\a01d699a57a95343da3e.wav",
+                "backend": "edge-tts",
+                "duration_s": 1.872,
+                "latency_s": 0.002,
+                "cached": true,
+                "error": null
+              }
+            ]
+          },
+          "guard_ok": true,
+          "guard_issues": [],
+          "checks": [
+            {
+              "name": "guard_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "non_empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no_fabricated_product",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "exact_required_price",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "audio_ok",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "play",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "needs_clarification",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "names_sheesham",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "wall_s": 1.673,
+          "passed": true,
+          "first_pass": true,
+          "backend": "llama-server"
+        }
+      ]
+    }
+  ]
+}

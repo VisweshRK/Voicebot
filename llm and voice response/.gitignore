@@ -1,0 +1,21 @@
+# Python virtual environment + caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large local binaries and model weights (kept on disk, not committed)
+models/
+tools/
+
+# Generated audio (TTS cache, scenario WAVs, default output_audio.wav) and logs
+outputs/audio/
+outputs/logs/
+
+# Local secrets / environment overrides
+.env
+*.local
+
+# The scenario reports ARE kept:
+#   outputs/scenario_report.md
+#   outputs/scenario_report.json
