@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 import httpx
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import Settings
 from app.models.request_models import ExtractedIntent
@@ -62,6 +63,44 @@ class LLMResult:
     status: str = "unconfigured"  # ok | unconfigured | error
     error: Optional[str] = None
     play: Optional[str] = None
+    needs_clarification: bool = False
+
+
+class SalesReply(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    assistant_text: str = Field(min_length=1, max_length=500)
+    needs_clarification: bool
+    referenced_product_ids: list[str]
+
+
+def validate_sales_reply(text: str, products: list[ProductCard]) -> SalesReply:
+    reply = SalesReply.model_validate_json(text)
+    by_id = {p.product_id: p for p in products}
+    if not reply.referenced_product_ids or any(pid not in by_id for pid in reply.referenced_product_ids):
+        raise ValueError("Reply must reference supplied products")
+    selected = [by_id[pid] for pid in reply.referenced_product_ids]
+    # Compare numeric claims with numbers present in the referenced records.
+    def numbers(value: str) -> set[str]:
+        return set(re.findall(r"\d+(?:\.\d+)?", value.replace(",", "")))
+    facts = " ".join(str(value or "") for p in selected for value in (
+        p.product_name, p.price, p.dimensions, p.seating_capacity,
+    ))
+    allowed = numbers(facts) | {str(int(p.price)) for p in selected if p.price is not None and p.price.is_integer()}
+    if numbers(reply.assistant_text) - allowed:
+        raise ValueError("Reply contains an unlisted number")
+    text_lower = reply.assistant_text.lower()
+    colours = {"grey", "gray", "white", "black", "brown", "beige", "blue", "green", "red", "yellow", "teal", "navy", "charcoal", "mustard", "walnut", "cream"}
+    mentioned = {c for c in colours if re.search(rf"\b{c}\b", text_lower)}
+    listed_colours = " ".join(p.colour or "" for p in selected).lower()
+    if any(not re.search(rf"\b{c}\b", listed_colours) for c in mentioned):
+        raise ValueError("Reply contains an unlisted colour")
+    if "in stock" in text_lower and any((p.availability or "").lower() != "in stock" for p in selected):
+        raise ValueError("Reply contains an unsupported stock claim")
+    if re.search(r"\b(discount|delivery|free shipping)\b", text_lower):
+        raise ValueError("Reply contains an unsupported offer or delivery claim")
+    if reply.assistant_text.count("?") > 1:
+        raise ValueError("Reply contains multiple questions")
+    return reply
 
 
 class LLMClient:
@@ -189,18 +228,29 @@ class LLMClient:
                 session_context=session_context,
                 products=products,
             )
+        if not products:
+            return LLMResult(status="unconfigured")
         context_block = {
             "session_context": session_context,
             "filtered_products": [p.model_dump() for p in products],
             "retrieval_error": retrieval_error,
         }
         messages: list[dict[str, str]] = [
-            {"role": "system", "content": SALES_SYSTEM_PROMPT},
+            {"role": "system", "content": SALES_SYSTEM_PROMPT + '\nReturn only JSON with assistant_text, needs_clarification (boolean), and referenced_product_ids (array of supplied IDs). Use 1–3 short sentences and at most one question.'},
             {"role": "system", "content": f"Grounded data (use ONLY this for facts):\n{json.dumps(context_block, ensure_ascii=False)}"},
         ]
         messages.extend(history[-8:])
         messages.append({"role": "user", "content": user_message})
-        return await self._chat_completion(messages=messages, temperature=0.3)
+        for _ in range(2):
+            result = await self._chat_completion(messages=messages, temperature=0.3)
+            if result.status != "ok" or not result.text:
+                return result
+            try:
+                reply = validate_sales_reply(result.text, products)
+                return LLMResult(text=reply.assistant_text, status="ok", needs_clarification=reply.needs_clarification)
+            except (ValueError, ValidationError):
+                messages.append({"role": "user", "content": "Return valid JSON using only the supplied product facts and IDs."})
+        return LLMResult(status="error", error="LLM reply could not be validated; using catalogue template.")
 
     async def _anbu_reply(
         self,

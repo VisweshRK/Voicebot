@@ -479,6 +479,7 @@ class ConversationService:
         needs_clarification = False
         if llm_res.status == "ok" and llm_res.text:
             assistant_message = llm_res.text
+            needs_clarification = getattr(llm_res, "needs_clarification", False)
             # Never show random furniture cards under non-shopping replies
             # (identity, smalltalk, off-topic, memory recall, order tracking, greeting, repeat).
             if llm_res.play in {"out_of_scope", "memory_recall", "order_tracking", "greeting", "repeat"}:
