@@ -1,4 +1,4 @@
-"""Run with uvicorn service:app --port 8001 from stt/."""
+"""Run with uvicorn service:app --port 8002 from stt/ (avoids collision with backend on 8001)."""
 import logging
 import sys
 import tempfile
@@ -44,7 +44,7 @@ async def validation_error(request, exc):
 
 @app.post("/transcribe")
 def transcribe(audio: UploadFile = File(...), session_id: str | None = Form(None),
-               use_hints: bool = Form(False), raw_only: bool = Form(False)):
+               use_hints: bool = Form(True), raw_only: bool = Form(False)):
     try:
         with tempfile.TemporaryDirectory(prefix="stt-upload-") as tmp:
             path = Path(tmp) / "upload"

@@ -79,6 +79,17 @@ body {
   color: var(--err-ink);
 }
 
+.status-warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.service-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .error-banner {
   background: var(--err-bg);
   color: var(--err-ink);

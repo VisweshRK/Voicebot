@@ -34,13 +34,20 @@ class AudioInfo(BaseModel):
     audio_url: Optional[str] = None
     audio_base64: Optional[str] = None
     audio_format: Optional[str] = None
+    backend: Optional[str] = None
+    cached: Optional[bool] = None
+    fallback_used: Optional[bool] = None
     error: Optional[str] = None
 
 
 class VoiceResponse(ChatResponse):
     recognized_text: str = ""
+    raw_text: Optional[str] = None
+    normalized_text: Optional[str] = None
     detected_language: Optional[str] = None
     stt_status: str = "unknown"
+    stt_engine: Optional[str] = None
+    stt_fallback_used: Optional[bool] = None
     audio: AudioInfo = Field(default_factory=AudioInfo)
 
 
@@ -50,8 +57,11 @@ class SessionStateResponse(BaseModel):
     max_price: Optional[float] = None
     preferred_colour: Optional[str] = None
     excluded_colours: list[str] = Field(default_factory=list)
+    wall_colour: Optional[str] = None
     preferred_material: Optional[str] = None
     seating_capacity: Optional[int] = None
+    bed_size: Optional[str] = None
+    requires_storage: Optional[bool] = None
     dimensions: Optional[str] = None
     available_only: Optional[bool] = None
     other_preferences: dict[str, Any] = Field(default_factory=dict)

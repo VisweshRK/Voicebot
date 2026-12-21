@@ -535,12 +535,23 @@ def rule_based_reply(
         text = f"{intro} Ungaloda requirements-kku {_offer_line(best)} nalla match aagum."
         if len(ranked) > 1 and score(ranked[1])[0] >= score(best)[0] - 1:
             text += f" Illa na {_offer_line(ranked[1])} option-um irukku."
-        if not colours:
-            text += " Unga living room wall colour illa tiles colour enna sir? Adhukku match aagura best colour suggest pannuren."
+        cat_low = (signals.get("category") or "").lower()
+        if "bed" in cat_low:
+            text += " Ungalukku single, queen illa king size venuma sir? Storage requirement irukka?"
+        elif "study" in cat_low or "desk" in cat_low:
+            text += " Desk dimensions illa storage drawer venuma sir?"
+        elif "dining" in cat_low:
+            text += " Seating capacity illa room dimensions paakkalama sir?"
+        elif "wardrobe" in cat_low:
+            text += " 2-door illa 3-door wardrobe venuma sir? Mirror option venuma?"
+        elif "chair" in cat_low:
+            text += " Office, study illa dining use-kku venuma sir?"
+        elif not colours:
+            text += " Vera colour illa idhoda dimensions paakkalama sir?"
         elif not styles:
-            text += " Unga room style modern-ah irukka illa traditional wood look-ah? Adhukku suit aagura design solluren."
+            text += " Modern look prefer pannuveengala illa classic wood design venuma sir?"
         elif not signals["material"]:
-            text += " Soft fabric prefer pannuveengala illa easy-clean material venuma sir?"
+            text += " Soft fabric prefer pannuveengala illa wooden finish venuma sir?"
         else:
             text += " Idhoda dimensions venuma, illa vera option compare pannalama?"
         return LLMReply(text, False)

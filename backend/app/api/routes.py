@@ -2,7 +2,9 @@
 
 import logging
 from typing import Optional
+from urllib.parse import urlsplit, urlunsplit
 
+import httpx
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 
 from app.models.request_models import ChatRequest
@@ -20,23 +22,103 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def _base_health_url(endpoint_url: str) -> Optional[str]:
+    if not endpoint_url:
+        return None
+    parts = urlsplit(endpoint_url)
+    if not parts.scheme or not parts.netloc:
+        return None
+    return urlunsplit((parts.scheme, parts.netloc, "/health", "", ""))
+
+
+async def _probe_service_health(
+    *,
+    configured: bool,
+    static_status: str,
+    static_detail: str,
+    endpoint_url: str,
+    component_key: Optional[str] = None,
+) -> ServiceStatus:
+    """Fast non-blocking readiness probe (1.5s timeout). Never exposes secrets."""
+    if not configured or static_status in {"unconfigured", "mock_dev"}:
+        return ServiceStatus(configured=configured, status=static_status, detail=static_detail)
+
+    probe_url = _base_health_url(endpoint_url)
+    if not probe_url:
+        return ServiceStatus(configured=True, status=static_status, detail=static_detail)
+
+    try:
+        async with httpx.AsyncClient(timeout=1.5) as client:
+            resp = await client.get(probe_url)
+            if not resp.is_success:
+                return ServiceStatus(
+                    configured=True,
+                    status="unreachable",
+                    detail=f"Health probe returned HTTP {resp.status_code}",
+                )
+            data = resp.json() if "application/json" in resp.headers.get("content-type", "") else {}
+            if component_key and isinstance(data.get(component_key), dict):
+                sub = data[component_key]
+                return ServiceStatus(
+                    configured=True,
+                    status=str(sub.get("status") or "ok"),
+                    detail=str(sub.get("detail") or static_detail),
+                )
+            top_status = str(data.get("status") or "ok")
+            return ServiceStatus(configured=True, status=top_status, detail=static_detail)
+    except httpx.TimeoutException:
+        return ServiceStatus(configured=True, status="unreachable", detail="Health probe timed out")
+    except httpx.HTTPError:
+        return ServiceStatus(configured=True, status="unreachable", detail="Configured service unreachable")
+    except ValueError:
+        return ServiceStatus(configured=True, status="ok", detail=static_detail)
+
+
 @router.get("/health", response_model=HealthResponse, tags=["Health"])
 async def health_check(request: Request) -> HealthResponse:
     state = request.app.state
+    cfg = state.settings
+
     cat_cfg, cat_status, cat_detail = state.catalogue_client.status()
     stt_cfg, stt_status, stt_detail = state.stt_client.status()
     llm_cfg, llm_status, llm_detail = state.llm_client.status()
     tts_cfg, tts_status, tts_detail = state.tts_client.status()
 
+    langflow_url = f"{cfg.langflow_base_url}/health" if cfg.langflow_base_url else cfg.langflow_api_url
+
+    services = {
+        "langflow_retrieval": await _probe_service_health(
+            configured=cat_cfg,
+            static_status=cat_status,
+            static_detail=cat_detail,
+            endpoint_url=langflow_url,
+        ),
+        "stt": await _probe_service_health(
+            configured=stt_cfg,
+            static_status=stt_status,
+            static_detail=stt_detail,
+            endpoint_url=cfg.stt_api_url,
+        ),
+        "llm": await _probe_service_health(
+            configured=llm_cfg,
+            static_status=llm_status,
+            static_detail=llm_detail,
+            endpoint_url=cfg.llm_api_url,
+            component_key="llm" if cfg.llm_api_format == "llm_tts" else None,
+        ),
+        "tts": await _probe_service_health(
+            configured=tts_cfg,
+            static_status=tts_status,
+            static_detail=tts_detail,
+            endpoint_url=cfg.tts_api_url,
+            component_key="tts" if "/tts/" in (cfg.tts_api_url or "") else None,
+        ),
+    }
+
     return HealthResponse(
         status="ok",
-        app_name=state.settings.app_name,
-        services={
-            "langflow_retrieval": ServiceStatus(configured=cat_cfg, status=cat_status, detail=cat_detail),
-            "stt": ServiceStatus(configured=stt_cfg, status=stt_status, detail=stt_detail),
-            "llm": ServiceStatus(configured=llm_cfg, status=llm_status, detail=llm_detail),
-            "tts": ServiceStatus(configured=tts_cfg, status=tts_status, detail=tts_detail),
-        },
+        app_name=cfg.app_name,
+        services=services,
     )
 
 
@@ -84,8 +166,12 @@ async def voice_endpoint(
             session_id=session_id.strip(),
             assistant_message=msg,
             recognized_text=stt_res.conversation_text,
+            raw_text=stt_res.original_raw_text or stt_res.raw_text,
+            normalized_text=stt_res.normalized_text,
             detected_language=stt_res.language,
             stt_status=stt_res.status,
+            stt_engine=stt_res.engine,
+            stt_fallback_used=stt_res.fallback_used,
             warnings=[msg] if stt_res.error else [],
             needs_clarification=True,
             audio=AudioInfo(available=False, error="Skipped TTS because transcription was empty or unavailable."),
@@ -109,12 +195,26 @@ async def voice_endpoint(
     if not audio_info.available and audio_info.error:
         warnings.append(f"Audio playback unavailable: {audio_info.error}")
 
+    # Debug-only transcript visibility (never logged at INFO in production)
+    logger.debug(
+        "Voice debug session_id=%s stt_engine=%s stt_fb=%s tts_backend=%s tts_cached=%s",
+        session_id.strip(),
+        stt_res.engine,
+        stt_res.fallback_used,
+        audio_info.backend,
+        audio_info.cached,
+    )
+
     return VoiceResponse(
         **chat_res.model_dump(exclude={"warnings"}),
         warnings=warnings,
         recognized_text=stt_res.conversation_text,
+        raw_text=stt_res.original_raw_text or stt_res.raw_text,
+        normalized_text=stt_res.normalized_text,
         detected_language=stt_res.language,
         stt_status=stt_res.status,
+        stt_engine=stt_res.engine,
+        stt_fallback_used=stt_res.fallback_used,
         audio=audio_info,
     )
 

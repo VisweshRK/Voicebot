@@ -197,6 +197,8 @@ def apply_strict_filters(
     exclude_colours: Optional[list[str]] = None,
     material: Optional[str] = None,
     seating_capacity: Optional[int] = None,
+    bed_size: Optional[str] = None,
+    requires_storage: Optional[bool] = None,
     dimensions: Optional[str] = None,
     available_only: Optional[bool] = None,
 ) -> FilteredProductsResult:
@@ -214,6 +216,10 @@ def apply_strict_filters(
         filters_applied["material"] = material.strip().lower()
     if seating_capacity is not None:
         filters_applied["seating_capacity"] = seating_capacity
+    if bed_size:
+        filters_applied["bed_size"] = bed_size.strip().lower()
+    if requires_storage is True:
+        filters_applied["requires_storage"] = True
     if dimensions:
         filters_applied["dimensions"] = dimensions.strip()
     if available_only is True:
@@ -227,6 +233,8 @@ def apply_strict_filters(
         exclude_colours=exclude_colours,
         material=material,
         seating_capacity=seating_capacity,
+        bed_size=bed_size,
+        requires_storage=requires_storage,
         dimensions=dimensions,
         available_only=available_only,
     )
@@ -247,12 +255,15 @@ def filter_products(
     exclude_colours: Optional[list[str]] = None,
     material: Optional[str] = None,
     seating_capacity: Optional[int] = None,
+    bed_size: Optional[str] = None,
+    requires_storage: Optional[bool] = None,
     dimensions: Optional[str] = None,
     available_only: Optional[bool] = None,
 ) -> list[ProductCard]:
     """Apply exact structured filters to candidate products."""
     norm_category = normalize_category(category)
     excluded = {normalize_colour(c) for c in (exclude_colours or []) if c}
+    norm_bed_size = bed_size.strip().lower() if bed_size else None
 
     result: list[ProductCard] = []
     seen_ids: set[str] = set()
@@ -270,6 +281,18 @@ def filter_products(
 
         if seating_capacity is not None:
             if p.seating_capacity is None or p.seating_capacity != seating_capacity:
+                continue
+
+        if norm_bed_size:
+            # Check actual product name / description text — NEVER substitute seating_capacity for bed size
+            text_blob = f"{p.product_name or ''} {p.description or ''}".lower()
+            if not re.search(rf"\b{re.escape(norm_bed_size)}\b", text_blob):
+                continue
+
+        if requires_storage is True:
+            # Match only when product explicitly mentions storage in name or description
+            text_blob = f"{p.product_name or ''} {p.description or ''}".lower()
+            if "storage" not in text_blob:
                 continue
 
         if colour:

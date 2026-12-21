@@ -26,5 +26,5 @@ def test_normalized_stt_is_used_for_conversation(monkeypatch):
     result = asyncio.run(STTClient(Settings(stt_api_url="http://local/transcribe")).transcribe(
         audio_bytes=b"clip", filename="clip.wav", content_type="audio/wav", session_id="test",
     ))
-    assert result.raw_text == "சோபா"
+    assert result.original_raw_text == "சோபா"
     assert result.conversation_text == "sofa"

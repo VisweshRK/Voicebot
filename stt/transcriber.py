@@ -68,7 +68,9 @@ class Whisper:
             samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
         audio = samples.astype(np.float32) / 32768.0
         segments, _ = self.model.transcribe(audio, language=self.language, task="transcribe",
-                                            vad_filter=False, beam_size=3, temperature=0.0,
+                                            vad_filter=True, beam_size=3, temperature=0.0,
+                                            repetition_penalty=1.1,
+                                            no_speech_threshold=0.6,
                                             condition_on_previous_text=False,
                                             max_new_tokens=max_tokens,
                                             hotwords=FURNITURE_HINTS if use_hints else None)
@@ -79,8 +81,11 @@ class Whisper:
                      round(len(audio) / 16))
         return " ".join(segment.text.strip() for segment in segments).strip()
 
+_fallback_used = False
+
+
 def get_backend():
-    global _backend
+    global _backend, _fallback_used
     with _load_lock:
         if _backend is not None:
             return _backend
@@ -88,19 +93,33 @@ def get_backend():
         if name == "sravaani":
             try:
                 _backend = ("sravaani", SraVaani())
+                _fallback_used = False
             except Exception:
-                log.exception("SraVaani failed to load; trying cached Whisper")
+                log.exception("SraVaani failed to load; falling back to cached Whisper")
                 _backend = ("whisper", Whisper())
+                _fallback_used = True
         elif name == "whisper":
             _backend = ("whisper", Whisper())
+            _fallback_used = False
         else:
             raise ValueError("STT_BACKEND must be sravaani or whisper")
-        log.info("Loaded STT backend %s", _backend[0])
+        log.info("Loaded STT backend %s (fallback_used=%s)", _backend[0], _fallback_used)
         return _backend
 
-def result(status, duration=0, latency=0, raw="", normalized="", error=None):
-    data = {"raw_text": raw, "normalized_text": normalized, "language": "ta",
-            "duration_ms": duration, "latency_ms": latency, "status": status}
+def _detect_language(raw: str) -> str:
+    if not raw or not raw.strip():
+        return "ta"
+    has_tamil = any("\u0b80" <= ch <= "\u0bff" for ch in raw)
+    if has_tamil:
+        return "ta"
+    return "en"
+
+
+def result(status, duration=0, latency=0, raw="", normalized="", error=None, language=None, engine="none", fallback_used=False):
+    detected = language or _detect_language(raw)
+    data = {"raw_text": raw, "normalized_text": normalized, "language": detected,
+            "duration_ms": duration, "latency_ms": latency, "status": status,
+            "engine": engine, "fallback_used": bool(fallback_used)}
     if status == "error":
         data["error"] = error or "Transcription failed"
     return data
@@ -138,16 +157,24 @@ def transcribe_audio(audio_path: str, *, use_hints: bool = False, raw_only: bool
                     return result("empty", duration, elapsed())
             stage = time.perf_counter()
             name, backend = get_backend()
+            used_fallback = _fallback_used
             with _infer_lock:
                 if isinstance(backend, Whisper):
                     raw = backend.transcribe(wav, use_hints=use_hints)
                 else:
-                    raw = backend.transcribe(wav)
-            log.info("backend=%s model_ms=%d", name, round((time.perf_counter() - stage) * 1000))
+                    try:
+                        raw = backend.transcribe(wav)
+                    except Exception:
+                        log.exception("SraVaani inference failed; falling back to Whisper for this request")
+                        name = "whisper"
+                        used_fallback = True
+                        raw = Whisper().transcribe(wav, use_hints=use_hints)
+            log.info("backend=%s fallback_used=%s model_ms=%d", name, used_fallback, round((time.perf_counter() - stage) * 1000))
             stage = time.perf_counter()
             normalized = "" if raw_only else normalize_text(raw)
             log.info("normalize_ms=%d", round((time.perf_counter() - stage) * 1000))
-            return result("ok" if raw.strip() else "empty", duration, elapsed(), raw, normalized)
+            return result("ok" if raw.strip() else "empty", duration, elapsed(), raw, normalized,
+                          engine=name, fallback_used=used_fallback)
     except Exception as exc:
         log.exception("Transcription failed")
         return result("error", duration, elapsed(), error=str(exc)[:200] or type(exc).__name__)

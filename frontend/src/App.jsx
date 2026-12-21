@@ -148,12 +148,29 @@ export default function App() {
           <p className="subtitle">Tanglish &amp; English • Text + Voice Prototype</p>
         </div>
         <div className="topbar-actions">
-          <span
-            className={`status-pill ${health?.status === "ok" ? "status-ok" : "status-off"}`}
-            title="Backend health status"
-          >
-            {health?.status === "ok" ? "Backend Online" : health ? "Backend Offline" : "Checking..."}
-          </span>
+          <div className="service-pills">
+            <span
+              className={`status-pill ${health?.status === "ok" ? "status-ok" : "status-off"}`}
+              title="Backend API status"
+            >
+              {health?.status === "ok" ? "API OK" : health ? "API Offline" : "..."}
+            </span>
+            {health?.services &&
+              [
+                ["RAG", health.services.langflow_retrieval],
+                ["LLM", health.services.llm],
+                ["STT", health.services.stt],
+                ["TTS", health.services.tts],
+              ].map(([label, svc]) => (
+                <span
+                  key={label}
+                  className={`status-pill ${svc?.status === "ok" ? "status-ok" : "status-warn"}`}
+                  title={svc?.detail || svc?.status || "unknown"}
+                >
+                  {label}: {svc?.status === "ok" ? "ON" : "OFF"}
+                </span>
+              ))}
+          </div>
           <button type="button" className="btn btn-secondary" onClick={handleReset} disabled={loading}>
             New Session
           </button>
