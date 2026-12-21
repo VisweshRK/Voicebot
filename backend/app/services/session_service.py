@@ -4,7 +4,11 @@ NOTE: Sessions are stored in a Python dictionary in process memory.
 All sessions disappear when the FastAPI server restarts.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+import json
+import sqlite3
+import time
+from pathlib import Path
 from typing import Any, Optional
 from uuid import uuid4
 
@@ -206,28 +210,103 @@ class SessionContext:
 
 
 class SessionService:
-    def __init__(self, max_history_turns: int = 12) -> None:
+    def __init__(
+        self,
+        max_history_turns: int = 12,
+        *,
+        max_sessions: int = 500,
+        ttl_sec: float = 3600.0,
+        db_path: str = "",
+    ) -> None:
         self._sessions: dict[str, SessionContext] = {}
+        self._last_seen: dict[str, float] = {}
         self._max_history_turns = max_history_turns
+        self._max_sessions = max(1, int(max_sessions))
+        self._ttl_sec = float(ttl_sec)
+        self._db_path = None
+        if db_path:
+            path = Path(db_path)
+            if not path.is_absolute():
+                path = Path(__file__).resolve().parents[3] / path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self._db_path = path
+            with sqlite3.connect(path) as db:
+                db.execute("CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, updated REAL NOT NULL, state TEXT NOT NULL)")
+
+    def _save(self, session: SessionContext) -> None:
+        if self._db_path is None:
+            return
+        state = asdict(session)
+        state["last_products"] = [p.model_dump() for p in session.last_products]
+        state["product_cache"] = {key: p.model_dump() for key, p in session.product_cache.items()}
+        with sqlite3.connect(self._db_path) as db:
+            db.execute("INSERT OR REPLACE INTO sessions VALUES (?, ?, ?)",
+                       (session.session_id, time.time(), json.dumps(state, ensure_ascii=False)))
+
+    def _restore(self, session_id: str) -> Optional[SessionContext]:
+        if self._db_path is None:
+            return None
+        with sqlite3.connect(self._db_path) as db:
+            row = db.execute("SELECT updated, state FROM sessions WHERE id = ?", (session_id,)).fetchone()
+            if not row:
+                return None
+            if self._ttl_sec > 0 and time.time() - row[0] > self._ttl_sec:
+                db.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
+                return None
+        state = json.loads(row[1])
+        state["last_products"] = [ProductCard.model_validate(p) for p in state.get("last_products", [])]
+        state["product_cache"] = {key: ProductCard.model_validate(p) for key, p in state.get("product_cache", {}).items()}
+        return SessionContext(**state)
+
+    def _evict(self) -> None:
+        now = time.monotonic()
+        if self._ttl_sec > 0:
+            expired = [sid for sid, ts in self._last_seen.items() if now - ts > self._ttl_sec]
+            for sid in expired:
+                self._sessions.pop(sid, None)
+                self._last_seen.pop(sid, None)
+        while len(self._sessions) > self._max_sessions:
+            oldest = min(self._last_seen, key=self._last_seen.get)
+            self._sessions.pop(oldest, None)
+            self._last_seen.pop(oldest, None)
 
     def create_new(self) -> SessionContext:
         session_id = f"sess-{uuid4().hex[:12]}"
         ctx = SessionContext(session_id=session_id)
         self._sessions[session_id] = ctx
+        self._last_seen[session_id] = time.monotonic()
+        self._evict()
+        self._save(ctx)
         return ctx
 
     def get_or_create(self, session_id: str) -> SessionContext:
+        now = time.monotonic()
         if session_id not in self._sessions:
-            self._sessions[session_id] = SessionContext(session_id=session_id)
+            self._sessions[session_id] = self._restore(session_id) or SessionContext(session_id=session_id)
+        self._last_seen[session_id] = now
+        self._evict()
         return self._sessions[session_id]
 
     def get(self, session_id: str) -> Optional[SessionContext]:
-        return self._sessions.get(session_id)
+        if session_id not in self._sessions:
+            restored = self._restore(session_id)
+            if restored:
+                self._sessions[session_id] = restored
+        ctx = self._sessions.get(session_id)
+        if ctx is not None:
+            self._last_seen[session_id] = time.monotonic()
+        return ctx
 
     def reset(self, session_id: str) -> bool:
-        existed = session_id in self._sessions
+        existed = self.get(session_id) is not None
+        if self._db_path is not None:
+            with sqlite3.connect(self._db_path) as db:
+                db.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
         self._sessions.pop(session_id, None)
+        self._last_seen.pop(session_id, None)
         return existed
 
     def append_turn(self, session: SessionContext, role: str, content: str) -> None:
         session.add_turn(role, content, max_turns=self._max_history_turns)
+        self._last_seen[session.session_id] = time.monotonic()
+        self._save(session)

@@ -177,6 +177,7 @@ def test_health_distinguishes_unconfigured_and_unreachable():
     app = create_app(
         Settings(
             use_mock_catalogue=False,
+            retriever="langflow",
             langflow_base_url="",
             langflow_flow_id="",
             stt_api_url="http://127.0.0.1:59999/transcribe",

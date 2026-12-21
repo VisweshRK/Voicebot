@@ -61,20 +61,28 @@ _CATEGORY_ALIASES: dict[str, str] = {
 _COLOUR_SYNONYMS: dict[str, set[str]] = {
     "grey": {"grey", "gray", "charcoal"},
     "gray": {"grey", "gray", "charcoal"},
+    "saambal": {"grey", "gray", "charcoal"},
     "charcoal": {"charcoal", "grey", "gray"},
     "white": {"white", "off white", "off-white", "ivory"},
+    "vellai": {"white", "off white", "off-white", "ivory"},
     "black": {"black", "matte black"},
+    "karuppu": {"black", "matte black"},
     "brown": {"brown", "natural brown", "honey brown", "dark brown", "teak brown", "walnut", "dark walnut", "oak", "natural oak"},
+    "pazhuppu": {"brown", "natural brown", "honey brown", "dark brown", "teak brown", "walnut", "dark walnut", "oak", "natural oak"},
     "walnut": {"walnut", "dark walnut", "brown"},
     "oak": {"oak", "natural oak", "light brown"},
     "beige": {"beige", "cream"},
     "blue": {"blue", "navy blue", "navy"},
+    "neelam": {"blue", "navy blue", "navy"},
     "navy": {"navy", "navy blue", "blue"},
     "teal": {"teal"},
     "mustard": {"mustard", "yellow"},
     "yellow": {"yellow", "mustard"},
+    "manjal": {"yellow", "mustard"},
     "green": {"green"},
+    "pachai": {"green"},
     "red": {"red"},
+    "sivappu": {"red"},
 }
 
 _AVAILABLE_VALUES = {"in stock", "limited stock", "available"}
@@ -152,7 +160,7 @@ def _is_valid_price(price: Optional[float]) -> bool:
         val = float(price)
     except (TypeError, ValueError):
         return False
-    return math.isfinite(val) and val >= 0
+    return math.isfinite(val) and val > 0
 
 
 def format_product_context(products: list[ProductCard]) -> str:
@@ -258,7 +266,10 @@ def filter_products(
     norm_bed_size = bed_size.strip().lower() if bed_size else None
 
     result: list[ProductCard] = []
+    seen_ids: set[str] = set()
     for p in products:
+        if p.product_id in seen_ids:
+            continue
         if norm_category:
             p_cat = normalize_category(p.category)
             if p_cat != norm_category:
@@ -307,6 +318,7 @@ def filter_products(
             if _is_available(p.availability) is not True:
                 continue
 
+        seen_ids.add(p.product_id)
         result.append(p)
 
     return result

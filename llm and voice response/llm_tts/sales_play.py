@@ -194,11 +194,10 @@ def analyse_turn(
             require_refusal=True,
         )
     if intent == INTENT_OUT_OF_SCOPE:
-        reply_text, needs = out_of_scope_reply(raw_ctx)
+        reply_text, needs = out_of_scope_reply(raw_ctx, text)
         return Play(
             "out_of_scope",
-            f"The customer asked an off-topic question unrelated to furniture shopping. "
-            f"Handle it politely and redirect back to furniture shopping: {reply_text}",
+            f"The customer asked a general/smalltalk/off-topic question. Answer warmly or redirect politely back to furniture shopping: {reply_text}",
             needs,
         )
     if intent == INTENT_PRODUCT_DETAIL:

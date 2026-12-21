@@ -1,0 +1,62 @@
+order_id,customer_id,phone,product_id,product_name,price,order_date,status,courier,tracking_id,expected_delivery_date,delivery_location,customer_name
+DEMO-ORD-0001,DEMO-CUS-02,9000000002,DT002,Family 6-Seater Dining Set,32999,2026-11-02,shipped,Demo Courier,DEMO-TRK-0001,2026-11-14,Synthetic demo location,Demo Customer 02
+DEMO-ORD-0002,DEMO-CUS-03,9000000003,SF004,Oakline Wooden Sofa,27999,2026-11-03,confirmed,Demo Courier,DEMO-TRK-0002,2026-11-15,Synthetic demo location,Demo Customer 03
+DEMO-ORD-0003,DEMO-CUS-03,9000000003,DT001,Gather 4-Seater Dining Table,14999,2026-11-04,packed,Demo Courier,DEMO-TRK-0003,2026-11-16,Synthetic demo location,Demo Customer 03
+DEMO-ORD-0004,DEMO-CUS-03,9000000003,ST004,FoldAway Wall Desk,4999,2026-11-05,out_for_delivery,Demo Courier,DEMO-TRK-0004,2026-11-17,Synthetic demo location,Demo Customer 03
+DEMO-ORD-0005,DEMO-CUS-04,9000000004,DT001,Gather 4-Seater Dining Table,14999,2026-11-06,delivered,Demo Courier,DEMO-TRK-0005,2026-11-08,Synthetic demo location,Demo Customer 04
+DEMO-ORD-0006,DEMO-CUS-04,9000000004,CH005,Study Comfort Chair,4499,2026-11-07,delivered,Demo Courier,DEMO-TRK-0006,2026-11-19,Synthetic demo location,Demo Customer 04
+DEMO-ORD-0007,DEMO-CUS-05,9000000005,BD003,Urban Storage Queen Bed,42999,2026-11-08,cancelled,Demo Courier,DEMO-TRK-0007,2026-11-20,Synthetic demo location,Demo Customer 05
+DEMO-ORD-0008,DEMO-CUS-05,9000000005,ST002,ProWork Office Desk,11999,2026-11-09,returned,Demo Courier,DEMO-TRK-0008,2026-11-21,Synthetic demo location,Demo Customer 05
+DEMO-ORD-0009,DEMO-CUS-06,9000000006,SF002,Cozy 2-Seater Sofa,12999,2026-11-10,confirmed,Demo Courier,DEMO-TRK-0009,2026-11-22,Synthetic demo location,Demo Customer 06
+DEMO-ORD-0010,DEMO-CUS-06,9000000006,WR004,SolidWood 4-Door Wardrobe,49999,2026-11-11,shipped,Demo Courier,DEMO-TRK-0010,2026-11-13,Synthetic demo location,Demo Customer 06
+DEMO-ORD-0011,DEMO-CUS-07,9000000007,DT004,Classic 6-Seater Solid Wood Table,45999,2026-11-12,cancelled,Demo Courier,DEMO-TRK-0011,2026-11-24,Synthetic demo location,Demo Customer 07
+DEMO-ORD-0012,DEMO-CUS-08,9000000008,CH003,Minimal Dining Chair,2499,2026-11-13,confirmed,Demo Courier,DEMO-TRK-0012,2026-11-25,Synthetic demo location,Demo Customer 08
+DEMO-ORD-0013,DEMO-CUS-09,9000000009,SF004,Oakline Wooden Sofa,27999,2026-11-14,confirmed,Demo Courier,DEMO-TRK-0013,2026-11-26,Synthetic demo location,Demo Customer 09
+DEMO-ORD-0014,DEMO-CUS-10,9000000010,DT002,Family 6-Seater Dining Set,32999,2026-11-15,cancelled,Demo Courier,DEMO-TRK-0014,2026-11-27,Synthetic demo location,Demo Customer 10
+DEMO-ORD-0015,DEMO-CUS-11,9000000011,SF003,Urban L-Shape Sofa,34999,2026-11-16,shipped,Demo Courier,DEMO-TRK-0015,2026-11-18,Synthetic demo location,Demo Customer 11
+DEMO-ORD-0016,DEMO-CUS-12,9000000012,CH003,Minimal Dining Chair,2499,2026-11-17,packed,Demo Courier,DEMO-TRK-0016,2026-11-29,Synthetic demo location,Demo Customer 12
+DEMO-ORD-0017,DEMO-CUS-13,9000000013,BD004,SingleSpace Bed,11999,2026-11-18,packed,Demo Courier,DEMO-TRK-0017,2026-11-30,Synthetic demo location,Demo Customer 13
+DEMO-ORD-0018,DEMO-CUS-14,9000000014,ST003,CornerMate L-Shaped Desk,16999,2026-11-19,packed,Demo Courier,DEMO-TRK-0018,2026-12-01,Synthetic demo location,Demo Customer 14
+DEMO-ORD-0019,DEMO-CUS-15,9000000015,WR001,SlideFit 2-Door Wardrobe,18999,2026-11-20,cancelled,Demo Courier,DEMO-TRK-0019,2026-12-02,Synthetic demo location,Demo Customer 15
+DEMO-ORD-0020,DEMO-CUS-16,9000000016,CH005,Study Comfort Chair,4499,2026-11-21,confirmed,Demo Courier,DEMO-TRK-0020,2026-11-23,Synthetic demo location,Demo Customer 16
+DEMO-ORD-0021,DEMO-CUS-17,9000000017,ST005,Classic Writing Table,9999,2026-11-22,cancelled,Demo Courier,DEMO-TRK-0021,2026-12-04,Synthetic demo location,Demo Customer 17
+DEMO-ORD-0022,DEMO-CUS-18,9000000018,ST004,FoldAway Wall Desk,4999,2026-11-23,cancelled,Demo Courier,DEMO-TRK-0022,2026-12-05,Synthetic demo location,Demo Customer 18
+DEMO-ORD-0023,DEMO-CUS-19,9000000019,DT001,Gather 4-Seater Dining Table,14999,2026-11-24,delivered,Demo Courier,DEMO-TRK-0023,2026-12-06,Synthetic demo location,Demo Customer 19
+DEMO-ORD-0024,DEMO-CUS-20,9000000020,CH004,Wooden Rocking Chair,10999,2026-11-25,confirmed,Demo Courier,DEMO-TRK-0024,2026-12-07,Synthetic demo location,Demo Customer 20
+DEMO-ORD-0025,DEMO-CUS-21,9000000021,BD001,DreamNest Queen Bed,22999,2026-11-01,delivered,Demo Courier,DEMO-TRK-0025,2026-11-03,Synthetic demo location,Demo Customer 21
+DEMO-ORD-0026,DEMO-CUS-22,9000000022,WR003,MirrorMax 2-Door Wardrobe,21999,2026-11-02,out_for_delivery,Demo Courier,DEMO-TRK-0026,2026-11-14,Synthetic demo location,Demo Customer 22
+DEMO-ORD-0027,DEMO-CUS-23,9000000023,SF003,Urban L-Shape Sofa,34999,2026-11-03,confirmed,Demo Courier,DEMO-TRK-0027,2026-11-15,Synthetic demo location,Demo Customer 23
+DEMO-ORD-0028,DEMO-CUS-24,9000000024,SF002,Cozy 2-Seater Sofa,12999,2026-11-04,confirmed,Demo Courier,DEMO-TRK-0028,2026-11-16,Synthetic demo location,Demo Customer 24
+DEMO-ORD-0029,DEMO-CUS-25,9000000025,WR002,Family 3-Door Wardrobe,27999,2026-11-05,confirmed,Demo Courier,DEMO-TRK-0029,2026-11-17,Synthetic demo location,Demo Customer 25
+DEMO-ORD-0030,DEMO-CUS-26,9000000026,BD002,SolidOak King Bed,38999,2026-11-06,packed,Demo Courier,DEMO-TRK-0030,2026-11-08,Synthetic demo location,Demo Customer 26
+DEMO-ORD-0031,DEMO-CUS-27,9000000027,ST001,Focus Compact Study Desk,5999,2026-11-07,packed,Demo Courier,DEMO-TRK-0031,2026-11-19,Synthetic demo location,Demo Customer 27
+DEMO-ORD-0032,DEMO-CUS-28,9000000028,BD004,SingleSpace Bed,11999,2026-11-08,delivered,Demo Courier,DEMO-TRK-0032,2026-11-20,Synthetic demo location,Demo Customer 28
+DEMO-ORD-0033,DEMO-CUS-29,9000000029,SF003,Urban L-Shape Sofa,34999,2026-11-09,delivered,Demo Courier,DEMO-TRK-0033,2026-11-21,Synthetic demo location,Demo Customer 29
+DEMO-ORD-0034,DEMO-CUS-30,9000000030,ST004,FoldAway Wall Desk,4999,2026-11-10,confirmed,Demo Courier,DEMO-TRK-0034,2026-11-22,Synthetic demo location,Demo Customer 30
+DEMO-ORD-0035,DEMO-CUS-31,9000000031,BD002,SolidOak King Bed,38999,2026-11-11,delivered,Demo Courier,DEMO-TRK-0035,2026-11-13,Synthetic demo location,Demo Customer 31
+DEMO-ORD-0036,DEMO-CUS-32,9000000032,ST004,FoldAway Wall Desk,4999,2026-11-12,packed,Demo Courier,DEMO-TRK-0036,2026-11-24,Synthetic demo location,Demo Customer 32
+DEMO-ORD-0037,DEMO-CUS-33,9000000033,SF004,Oakline Wooden Sofa,27999,2026-11-13,cancelled,Demo Courier,DEMO-TRK-0037,2026-11-25,Synthetic demo location,Demo Customer 33
+DEMO-ORD-0038,DEMO-CUS-34,9000000034,DT002,Family 6-Seater Dining Set,32999,2026-11-14,cancelled,Demo Courier,DEMO-TRK-0038,2026-11-26,Synthetic demo location,Demo Customer 34
+DEMO-ORD-0039,DEMO-CUS-35,9000000035,BD003,Urban Storage Queen Bed,42999,2026-11-15,cancelled,Demo Courier,DEMO-TRK-0039,2026-11-27,Synthetic demo location,Demo Customer 35
+DEMO-ORD-0040,DEMO-CUS-36,9000000036,DT004,Classic 6-Seater Solid Wood Table,45999,2026-11-16,delivered,Demo Courier,DEMO-TRK-0040,2026-11-18,Synthetic demo location,Demo Customer 36
+DEMO-ORD-0041,DEMO-CUS-37,9000000037,WR001,SlideFit 2-Door Wardrobe,18999,2026-11-17,out_for_delivery,Demo Courier,DEMO-TRK-0041,2026-11-29,Synthetic demo location,Demo Customer 37
+DEMO-ORD-0042,DEMO-CUS-38,9000000038,ST003,CornerMate L-Shaped Desk,16999,2026-11-18,packed,Demo Courier,DEMO-TRK-0042,2026-11-30,Synthetic demo location,Demo Customer 38
+DEMO-ORD-0043,DEMO-CUS-39,9000000039,DT001,Gather 4-Seater Dining Table,14999,2026-11-19,out_for_delivery,Demo Courier,DEMO-TRK-0043,2026-12-01,Synthetic demo location,Demo Customer 39
+DEMO-ORD-0044,DEMO-CUS-40,9000000040,SF006,Flexi Sofa Bed,24999,2026-11-20,delivered,Demo Courier,DEMO-TRK-0044,2026-12-02,Synthetic demo location,Demo Customer 40
+DEMO-ORD-0045,DEMO-CUS-41,9000000041,DT001,Gather 4-Seater Dining Table,14999,2026-11-21,shipped,Demo Courier,DEMO-TRK-0045,2026-11-23,Synthetic demo location,Demo Customer 41
+DEMO-ORD-0046,DEMO-CUS-42,9000000042,DT001,Gather 4-Seater Dining Table,14999,2026-11-22,returned,Demo Courier,DEMO-TRK-0046,2026-12-04,Synthetic demo location,Demo Customer 42
+DEMO-ORD-0047,DEMO-CUS-43,9000000043,BD001,DreamNest Queen Bed,22999,2026-11-23,returned,Demo Courier,DEMO-TRK-0047,2026-12-05,Synthetic demo location,Demo Customer 43
+DEMO-ORD-0048,DEMO-CUS-44,9000000044,WR002,Family 3-Door Wardrobe,27999,2026-11-24,confirmed,Demo Courier,DEMO-TRK-0048,2026-12-06,Synthetic demo location,Demo Customer 44
+DEMO-ORD-0049,DEMO-CUS-45,9000000045,BD003,Urban Storage Queen Bed,42999,2026-11-25,returned,Demo Courier,DEMO-TRK-0049,2026-12-07,Synthetic demo location,Demo Customer 45
+DEMO-ORD-0050,DEMO-CUS-46,9000000046,WR003,MirrorMax 2-Door Wardrobe,21999,2026-11-01,returned,Demo Courier,DEMO-TRK-0050,2026-11-03,Synthetic demo location,Demo Customer 46
+DEMO-ORD-0051,DEMO-CUS-47,9000000047,WR002,Family 3-Door Wardrobe,27999,2026-11-02,packed,Demo Courier,DEMO-TRK-0051,2026-11-14,Synthetic demo location,Demo Customer 47
+DEMO-ORD-0052,DEMO-CUS-48,9000000048,WR001,SlideFit 2-Door Wardrobe,18999,2026-11-03,cancelled,Demo Courier,DEMO-TRK-0052,2026-11-15,Synthetic demo location,Demo Customer 48
+DEMO-ORD-0053,DEMO-CUS-49,9000000049,SF003,Urban L-Shape Sofa,34999,2026-11-04,out_for_delivery,Demo Courier,DEMO-TRK-0053,2026-11-16,Synthetic demo location,Demo Customer 49
+DEMO-ORD-0054,DEMO-CUS-50,9000000050,CH005,Study Comfort Chair,4499,2026-11-05,shipped,Demo Courier,DEMO-TRK-0054,2026-11-17,Synthetic demo location,Demo Customer 50
+DEMO-ORD-0055,DEMO-CUS-51,9000000051,WR001,SlideFit 2-Door Wardrobe,18999,2026-11-06,shipped,Demo Courier,DEMO-TRK-0055,2026-11-08,Synthetic demo location,Demo Customer 51
+DEMO-ORD-0056,DEMO-CUS-52,9000000052,SF006,Flexi Sofa Bed,24999,2026-11-07,packed,Demo Courier,DEMO-TRK-0056,2026-11-19,Synthetic demo location,Demo Customer 52
+DEMO-ORD-0057,DEMO-CUS-53,9000000053,CH003,Minimal Dining Chair,2499,2026-11-08,packed,Demo Courier,DEMO-TRK-0057,2026-11-20,Synthetic demo location,Demo Customer 53
+DEMO-ORD-0058,DEMO-CUS-54,9000000054,WR004,SolidWood 4-Door Wardrobe,49999,2026-11-09,returned,Demo Courier,DEMO-TRK-0058,2026-11-21,Synthetic demo location,Demo Customer 54
+DEMO-ORD-0059,DEMO-CUS-55,9000000055,BD002,SolidOak King Bed,38999,2026-11-10,shipped,Demo Courier,DEMO-TRK-0059,2026-11-22,Synthetic demo location,Demo Customer 55
+DEMO-ORD-0060,DEMO-CUS-56,9000000056,SF006,Flexi Sofa Bed,24999,2026-11-11,confirmed,Demo Courier,DEMO-TRK-0060,2026-11-13,Synthetic demo location,Demo Customer 56
+DEMO-ORD-0061,DEMO-CUS-57,9000000057,DT004,Classic 6-Seater Solid Wood Table,45999,2026-11-12,confirmed,Demo Courier,DEMO-TRK-0061,2026-11-24,Synthetic demo location,Demo Customer 57

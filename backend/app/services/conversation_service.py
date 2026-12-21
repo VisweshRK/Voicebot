@@ -15,7 +15,7 @@ from app.services.session_service import SessionContext, SessionService
 logger = logging.getLogger(__name__)
 
 _CATEGORY_PATTERNS: list[tuple[str, str]] = [
-    (r"\bdining\s*(?:table|set)s?\b|\bdining\b", "dining table"),
+    (r"\bdining\s*(?:table|set)s?\b|\bdining\b(?!\s+chairs?\b)", "dining table"),
     (r"\bstudy\s*(?:table|desk)s?\b|\bwork\s*desk\b|\bwriting\s*table\b|\bdesks?\b", "study table"),
     (r"\bwardrobes?\b|\bcupboards?\b|\balmirah?s?\b", "wardrobe"),
     (r"\bsofas?\b|\bcouch\b|\bsectional\b", "sofa"),
@@ -348,6 +348,10 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
         intent.refers_to_previous = True
         intent.intent = "previous"
 
+    if re.search(r"\b(?:second\s*(?:one|product)|rendavadhu|rendaavadhu)\b", low):
+        intent.refers_to_previous = True
+        intent.intent = "second"
+
     if re.search(r"\b(?:indha\s*rendu|which\s*(?:one\s*)?is\s*better|compare|better|difference)\b", low):
         intent.wants_comparison = True
         intent.refers_to_previous = True
@@ -590,14 +594,15 @@ class ConversationService:
         session = self._sessions.get_or_create(session_id)
         warnings: list[str] = []
 
-        # 1. Extract intent (prefer LLM if configured, fall back cleanly to rules)
-        intent = await self._llm.extract_intent(
-            user_message=user_message,
-            session_context=session.active_filters(),
-            history=session.history,
-        )
-        if intent is None:
-            intent = rule_based_extract_intent(user_message, session)
+        # Recognised constraints and follow-ups are resolved consistently by rules.
+        intent = rule_based_extract_intent(user_message, session)
+        if (intent.intent == "search" and not intent.category and not intent.max_price
+                and not intent.colour and not intent.material and not intent.refers_to_previous):
+            fallback_intent = await self._llm.extract_intent(
+                user_message=user_message, session_context=session.active_filters(), history=session.history,
+            )
+            if fallback_intent is not None:
+                intent = fallback_intent
 
         if language:
             lang_low = language.strip().lower()
@@ -646,8 +651,8 @@ class ConversationService:
             )
             filtered = [curr] if curr else []
             retrieval_source = "session_context"
-        elif intent.intent == "previous":
-            prev_product = session.get_product_by_id(session.previous_product_id)
+        elif intent.intent in {"previous", "second"}:
+            prev_product = (session.last_products[1] if len(session.last_products) > 1 else None) if intent.intent == "second" else session.get_product_by_id(session.previous_product_id)
             if prev_product is None:
                 # Ambiguous reference — ask for clarification instead of guessing
                 msg = (
@@ -731,6 +736,25 @@ class ConversationService:
         if filtered:
             session.record_displayed_products(filtered)
 
+        # Build structured conversation_context compatible with both Anbu /reply
+        # and OpenAI-style LLM clients.
+        current_prod = session.get_product_by_id(session.current_product_id) if session.current_product_id else None
+        prev_prod = session.get_product_by_id(session.previous_product_id) if session.previous_product_id else None
+        structured_context: dict[str, Any] = {
+            "customer_preferences": {
+                "category": session.preferred_category,
+                "budget": session.max_price,
+                "seating_capacity": session.seating_capacity,
+                "colour": session.preferred_colour,
+                "material": session.preferred_material,
+                "style": None,
+            },
+            "current_product": current_prod.model_dump() if current_prod else None,
+            "previous_products": [prev_prod.model_dump()] if prev_prod else [],
+            "conversation_intent": intent.intent,
+            "language_style": intent.language_style,
+        }
+
         # 6. Generate natural reply using LLM (if configured) or grounded fallback
         normalized_msg = normalize_tamil_tanglish(user_message)
         llm_ctx = session.llm_context()
@@ -743,7 +767,7 @@ class ConversationService:
             user_message=user_message,
             normalized_message=normalized_msg,
             history=session.history,
-            session_context=llm_ctx,
+            session_context={**llm_ctx, **structured_context},
             extracted_intent=intent.model_dump(),
             products=filtered,
             retrieval_error=retrieval_error,
@@ -752,10 +776,14 @@ class ConversationService:
         needs_clarification = False
         if llm_res.status == "ok" and llm_res.text and llm_res.backend not in {"ollama", "fallback"} and not llm_res.used_fallback:
             assistant_message = llm_res.text
-            if llm_res.needs_clarification is not None:
-                needs_clarification = llm_res.needs_clarification
+            needs_clarification = bool(getattr(llm_res, "needs_clarification", False))
+            # Never show random furniture cards under non-shopping replies
+            # (identity, smalltalk, off-topic, memory recall, order tracking, greeting, repeat).
+            if llm_res.play in {"out_of_scope", "memory_recall", "order_tracking", "greeting", "repeat"}:
+                filtered = []
+                comparison_mode = False
         else:
-            if llm_res.status == "error" and llm_res.error:
+            if llm_res.error:
                 warnings.append(llm_res.error)
             elif llm_res.used_fallback:
                 warnings.append("Note: Reply generated by deterministic fallback (Ollama unavailable or timed out).")

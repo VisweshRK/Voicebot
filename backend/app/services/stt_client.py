@@ -22,6 +22,10 @@ class STTResult:
     fallback_used: Optional[bool] = None
     error: Optional[str] = None
 
+    @property
+    def conversation_text(self) -> str:
+        return self.normalized_text if self.normalized_text is not None else self.raw_text
+
 
 class STTClient:
     def __init__(self, settings: Settings) -> None:
@@ -54,7 +58,7 @@ class STTClient:
             headers["Authorization"] = f"Bearer {self._settings.stt_api_key}"
 
         files = {"audio": (filename or "recording.webm", audio_bytes, content_type or "audio/webm")}
-        data = {"session_id": session_id}
+        data = {"session_id": session_id, "use_hints": "true"}
 
         try:
             async with httpx.AsyncClient(timeout=self._settings.stt_timeout_sec) as client:
@@ -93,6 +97,8 @@ class STTClient:
             or payload.get("text")
             or ""
         ).strip()
+        original_raw_text = str(orig_raw or payload.get("text") or "").strip() or None
+        normalized_text = str(norm_text or (raw_text if text_field == "normalized_text" else "")).strip() or None
         language = payload.get(lang_field)
         svc_status = str(payload.get(status_field) or ("ok" if raw_text else "empty")).lower()
 
@@ -107,8 +113,8 @@ class STTClient:
         if not raw_text:
             return STTResult(
                 raw_text="",
-                original_raw_text=str(orig_raw) if orig_raw is not None else None,
-                normalized_text=str(norm_text) if norm_text is not None else None,
+                original_raw_text=original_raw_text,
+                normalized_text=normalized_text,
                 language=language,
                 status="empty",
                 engine=engine,
@@ -118,8 +124,8 @@ class STTClient:
 
         return STTResult(
             raw_text=raw_text,
-            original_raw_text=str(orig_raw) if orig_raw is not None else None,
-            normalized_text=str(norm_text) if norm_text is not None else None,
+            original_raw_text=original_raw_text,
+            normalized_text=normalized_text,
             language=language,
             status=svc_status,
             engine=engine,

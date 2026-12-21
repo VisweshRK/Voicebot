@@ -32,7 +32,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    session_service = SessionService(max_history_turns=cfg.max_history_turns)
+    session_service = SessionService(max_history_turns=cfg.max_history_turns, db_path=cfg.session_db_path)
     catalogue_client = CatalogueClient(cfg)
     stt_client = STTClient(cfg)
     llm_client = LLMClient(cfg)

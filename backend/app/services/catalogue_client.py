@@ -93,15 +93,23 @@ class RetrievalResult:
 
 
 def _parse_float(value: Any) -> Optional[float]:
-    if value is None or value == "":
+    if value is None or value == "" or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
         return float(value)
-    cleaned = re.sub(r"[^\d.]", "", str(value))
-    if not cleaned:
+    text = str(value).strip()
+    if not text or text.lower() in {"none", "null", "nan", "n/a", "not specified"}:
+        return None
+    # Strip currency prefixes (including the dot in "Rs.") and thousand-separator commas
+    text = re.sub(r"(?i)\b(?:rs\.?|inr)\b|₹", " ", text).replace(",", "").strip()
+    # Reject malformed multi-dot numbers like "19.999.00"
+    if re.search(r"\d+\.\d+\.\d+", text):
+        return None
+    match = re.search(r"-?\d+(?:\.\d+)?", text)
+    if not match:
         return None
     try:
-        return float(cleaned)
+        return float(match.group(0))
     except ValueError:
         return None
 
@@ -208,24 +216,33 @@ _INLINE_KEY_RE = re.compile(
 )
 
 
+def _extract_inline_product_records(text: str) -> list[dict[str, Any]]:
+    """Extract one or more records from inline 'Furniture Product Information  Product ID: ...' text."""
+    segments = re.split(r"(?=Furniture\s+Product\s+Information\b)", text, flags=re.IGNORECASE)
+    records: list[dict[str, Any]] = []
+    for seg in segments:
+        matches = list(_INLINE_KEY_RE.finditer(seg))
+        if not matches:
+            continue
+        record: dict[str, Any] = {}
+        for idx, match in enumerate(matches):
+            field_name = match.lastgroup
+            if not field_name:
+                continue
+            start = match.end()
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(seg)
+            value = seg[start:end].strip()
+            if field_name not in record:
+                record[field_name] = value
+        if "product_id" in record or "product_name" in record:
+            records.append(record)
+    return records
+
+
 def _extract_inline_product_record(text: str) -> Optional[dict[str, Any]]:
     """Extract fields from a single-line 'Furniture Product Information  Product ID: ...' string."""
-    matches = list(_INLINE_KEY_RE.finditer(text))
-    if not matches:
-        return None
-    record: dict[str, Any] = {}
-    for idx, match in enumerate(matches):
-        field_name = match.lastgroup
-        if not field_name:
-            continue
-        start = match.end()
-        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
-        value = text[start:end].strip()
-        if field_name not in record:
-            record[field_name] = value
-    if "product_id" in record or "product_name" in record:
-        return record
-    return None
+    recs = _extract_inline_product_records(text)
+    return recs[0] if recs else None
 
 
 def _extract_all_json_blocks(text: str) -> list[Any]:
@@ -296,8 +313,7 @@ def parse_products_from_text(text: str) -> list[ProductCard]:
 
     # 2. Parse inline single-line format ("Product ID: SF004 Product Name: ... Product Image: https://...")
     for chunk in texts_to_parse:
-        inline_rec = _extract_inline_product_record(chunk)
-        if inline_rec:
+        for inline_rec in _extract_inline_product_records(chunk):
             card = map_record_to_product(inline_rec)
             if card:
                 _merge_or_append_product(products_by_id, card)
@@ -439,6 +455,10 @@ class CatalogueClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._mock = MockCatalogueAdapter()
+        self._local = None
+        if settings.retriever == "local" and not settings.use_mock_catalogue:
+            from app.services.local_catalogue import LocalCatalogue
+            self._local = LocalCatalogue(ranker=settings.retrieval_ranker)
 
     @property
     def _workflow_endpoint(self) -> str:
@@ -447,6 +467,8 @@ class CatalogueClient:
         return self._settings.langflow_api_url
 
     def status(self) -> tuple[bool, str, str]:
+        if self._local is not None:
+            return True, "ok", f"Local catalogue: {len(self._local.products)} records"
         has_v2 = bool(self._settings.langflow_base_url and self._settings.langflow_flow_id)
         if has_v2:
             key_state = "API key set" if self._settings.langflow_api_key else "API key missing"
@@ -595,4 +617,7 @@ class CatalogueClient:
 
     async def retrieve(self, query: str, context: Optional[dict[str, Any]] = None) -> RetrievalResult:
         """Async wrapper around retrieve_sync for FastAPI endpoints."""
+        if self._local is not None:
+            ranked = self._local.search(query, context)
+            return RetrievalResult(products=[product for product, _ in ranked], source="local")
         return await asyncio.to_thread(self.retrieve_sync, query)

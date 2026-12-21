@@ -21,7 +21,7 @@ function buildAudioSrc(audio) {
 const WELCOME_MSG = {
   id: "welcome",
   role: "assistant",
-  text: "Vanakkam! Enna furniture paakureenga? Try asking in Tanglish or English — e.g. \"20k kulla 3-seater sofa venum\".",
+  text: "Hi! Naan Pallavi, ungaludaiya AI furniture shopping assistant. Unga home-kku correct sofa, bed, dining table, chair, illa wardrobe choose panna help pannuren. Enna furniture venum nu sollunga!",
   products: [],
   comparisonMode: false,
   warnings: [],
@@ -36,6 +36,8 @@ export default function App() {
   const [errorBanner, setErrorBanner] = useState("");
   const [health, setHealth] = useState(null);
   const endRef = useRef(null);
+  const audioRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     checkHealth()
@@ -46,6 +48,23 @@ export default function App() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  function playAudioAuto(audioSrc) {
+    if (!audioSrc) return;
+    try {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      const player = new Audio(audioSrc);
+      audioRef.current = player;
+      player.play().catch(() => {
+        // Ignore browser autoplay restrictions; the inline audio control remains available.
+      });
+    } catch {
+      // Ignore playback errors; text response stays visible.
+    }
+  }
 
   function appendAssistantResponse(data, extra = {}) {
     const audioSrc = buildAudioSrc(data.audio);
@@ -62,6 +81,9 @@ export default function App() {
         ...extra,
       },
     ]);
+    if (audioSrc) {
+      playAudioAuto(audioSrc);
+    }
   }
 
   async function handleSend(e) {
@@ -105,6 +127,10 @@ export default function App() {
 
   async function handleReset() {
     setErrorBanner("");
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
     try {
       await resetSession(sessionId);
     } catch {
@@ -160,13 +186,11 @@ export default function App() {
               <div className={`bubble ${msg.role === "user" ? "bubble-user" : "bubble-assistant"}`}>
                 {msg.isVoice && <span className="voice-tag">Recognized speech</span>}
                 <p className="msg-text">{msg.text}</p>
-
-                {msg.audioSrc && (
-                  <div className="audio-wrap">
-                    <audio controls src={msg.audioSrc}>
-                      Audio playback is not supported in this browser.
-                    </audio>
-                  </div>
+                {msg.isVoice && (
+                  <button type="button" className="btn btn-secondary" disabled={loading}
+                    onClick={() => { setInput(msg.text); inputRef.current?.focus(); }}>
+                    Edit and resend
+                  </button>
                 )}
 
                 {msg.warnings && msg.warnings.length > 0 && (
@@ -203,6 +227,7 @@ export default function App() {
 
       <form className="composer" onSubmit={handleSend}>
         <input
+          ref={inputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}

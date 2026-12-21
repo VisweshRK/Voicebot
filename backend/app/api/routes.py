@@ -160,13 +160,13 @@ async def voice_endpoint(
         session_id=session_id.strip(),
     )
 
-    if stt_res.status != "ok" or not stt_res.raw_text:
+    if stt_res.status != "ok" or not stt_res.conversation_text:
         msg = stt_res.error or "Sorry, I couldn't catch that. Could you please repeat or type your message?"
         return VoiceResponse(
             session_id=session_id.strip(),
             assistant_message=msg,
-            recognized_text=stt_res.raw_text,
-            raw_text=stt_res.original_raw_text,
+            recognized_text=stt_res.conversation_text,
+            raw_text=stt_res.original_raw_text or stt_res.raw_text,
             normalized_text=stt_res.normalized_text,
             detected_language=stt_res.language,
             stt_status=stt_res.status,
@@ -180,7 +180,7 @@ async def voice_endpoint(
     # 2. Reuse the exact same conversation pipeline as /chat
     chat_res = await state.conversation_service.handle_message(
         session_id=session_id.strip(),
-        user_message=stt_res.raw_text,
+        user_message=stt_res.conversation_text,
         language=language or stt_res.language,
         metadata={"source": "voice", "detected_language": stt_res.language},
     )
@@ -208,8 +208,8 @@ async def voice_endpoint(
     return VoiceResponse(
         **chat_res.model_dump(exclude={"warnings"}),
         warnings=warnings,
-        recognized_text=stt_res.raw_text,
-        raw_text=stt_res.original_raw_text,
+        recognized_text=stt_res.conversation_text,
+        raw_text=stt_res.original_raw_text or stt_res.raw_text,
         normalized_text=stt_res.normalized_text,
         detected_language=stt_res.language,
         stt_status=stt_res.status,

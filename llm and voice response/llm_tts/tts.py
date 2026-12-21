@@ -385,6 +385,8 @@ _AUTO_CHAIN = ("indicf5", "edge-tts", "sapi")
 
 def _chain_for(choice: str) -> list[str]:
     choice = (choice or "auto").strip().lower()
+    if choice == "sapi-only":
+        return ["sapi"]
     if choice in {"none", "text", "off", "disabled"}:
         return []
     aliases = {
