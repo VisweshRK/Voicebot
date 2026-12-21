@@ -25,10 +25,12 @@ when USE_MOCK_CATALOGUE=true. It is never used silently when Langflow fails.
 """
 
 import asyncio
+import csv
 import json
 import logging
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Optional
 
 import requests
@@ -37,6 +39,20 @@ from app.core.config import Settings
 from app.models.response_models import ProductCard
 
 logger = logging.getLogger(__name__)
+_DEMO_CSV_PATH = Path(__file__).resolve().parents[3] / "data" / "synthetic_furniture_catalogue.csv"
+
+
+def load_local_demo_catalogue(csv_path: Path = _DEMO_CSV_PATH) -> list[ProductCard]:
+    """Load the synthetic demonstration CSV read-only. Never presented as live inventory."""
+    if not csv_path.is_file():
+        return []
+    items: list[ProductCard] = []
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            card = map_record_to_product(row)
+            if card is not None:
+                items.append(card)
+    return items
 
 # Metadata keys commonly present in Langflow payloads — never treat as product fields.
 _LANGFLOW_METADATA_KEYS = {
@@ -550,6 +566,26 @@ class CatalogueClient:
 
         products = parse_products_from_text(raw_text)
         logger.info("Retrieved %d candidate products from Langflow v2", len(products))
+        if len(products) <= 1 and self._settings.use_local_catalogue_fallback:
+            demo_items = load_local_demo_catalogue()
+            if demo_items:
+                logger.warning(
+                    "Langflow returned %d unique product(s); supplementing with synthetic local demo CSV (%d items) because USE_LOCAL_CATALOGUE_FALLBACK=true",
+                    len(products),
+                    len(demo_items),
+                )
+                merged: dict[str, ProductCard] = {p.product_id: p for p in demo_items}
+                # Preserve Langflow-retrieved record metadata (e.g. image URLs) over blank CSV values
+                for p in products:
+                    existing = merged.get(p.product_id)
+                    if existing is None or (p.image_url and not existing.image_url):
+                        merged[p.product_id] = p
+                return RetrievalResult(
+                    products=list(merged.values()),
+                    raw_text=raw_text,
+                    source="langflow+local_demo_csv",
+                    error=None,
+                )
         return RetrievalResult(
             products=products,
             raw_text=raw_text,

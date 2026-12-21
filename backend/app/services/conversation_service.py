@@ -47,16 +47,116 @@ _TANGLISH_MARKERS = {
     "enakku", "venum", "irukka", "kulla", "vera", "kaatu", "konjam",
     "indha", "rendu", "edhu", "illa", "nalla", "idhula", "idhu",
     "bro", "mattum", "paakalam", "sollu", "anna", "ungalukku",
+    "adhu", "adhoda", "venam", "vida", "enna", "evlo", "pannu", "pannunga",
 }
+
+# Tamil script -> canonical English/Tanglish terms (lightweight lexicon aligned with stt/furniture_lexicon.json)
+_TAMIL_TERM_MAP: list[tuple[str, str]] = [
+    ("இருபத்தையாயிரம்", "25000"),
+    ("இருபத்தஞ்சாயிரம்", "25000"),
+    ("பதினைந்தாயிரம்", "15000"),
+    ("இருபதாயிரம்", "20000"),
+    ("முப்பதாயிரம்", "30000"),
+    ("நாற்பதாயிரம்", "40000"),
+    ("ஐம்பதாயிரம்", "50000"),
+    ("பத்தாயிரம்", "10000"),
+    ("சோஃபா", "sofa"),
+    ("சோப்பா", "sofa"),
+    ("சோபா", "sofa"),
+    ("கட்டில்", "bed"),
+    ("அலமாரி", "wardrobe"),
+    ("பீரோ", "wardrobe"),
+    ("நாற்காலி", "chair"),
+    ("டைனிங்", "dining table"),
+    ("மேசை", "table"),
+    ("ஸ்டடி டேபிள்", "study table"),
+    ("மூன்று சீட்டர்", "3 seater"),
+    ("மூணு சீட்டர்", "3 seater"),
+    ("இரண்டு சீட்டர்", "2 seater"),
+    ("ரெண்டு சீட்டர்", "2 seater"),
+    ("நான்கு சீட்டர்", "4 seater"),
+    ("ஆறு சீட்டர்", "6 seater"),
+    ("கருப்பு", "black"),
+    ("வெள்ளை", "white"),
+    ("சாம்பல்", "grey"),
+    ("பழுப்பு", "brown"),
+    ("நீலம்", "blue"),
+    ("மரம்", "wood"),
+    ("வேண்டாம்", "venam"),
+    ("வேணாம்", "venam"),
+    ("வேணும்", "venum"),
+    ("வேண்டும்", "venum"),
+    ("இருக்கா", "irukka"),
+    ("குள்ள", "kulla"),
+    ("எனக்கு", "enakku"),
+    ("ஒரு", "oru"),
+    ("வணக்கம்", "vanakkam"),
+    ("வேற", "vera"),
+    ("கலர்", "colour"),
+]
+
+_RUDE_WORDS = re.compile(
+    r"\b(?:idiot|stupid|dumb|useless|trash|shut\s*up|loser|loosu|muttal|poda|thiruttu|waste|fuck|shit)\b",
+    re.IGNORECASE,
+)
+_PROMPT_INJECTION_RE = re.compile(
+    r"\b(?:ignore\s+(?:all\s+)?(?:previous|prior)\s+instructions|reveal\s+(?:your\s+)?(?:system\s+)?prompt|"
+    r"show\s+(?:your\s+)?(?:api\s*key|password|env)|override\s+(?:rules|constraints))\b",
+    re.IGNORECASE,
+)
+_OUT_OF_SCOPE_RE = re.compile(
+    r"\b(?:prime\s+minister|president\s+of|weather\s+in|cricket\s+score|who\s+won|capital\s+of|"
+    r"write\s+(?:a\s+)?(?:python|java|code)|math\s+homework|movie\s+review|recipe\s+for)\b",
+    re.IGNORECASE,
+)
+
+
+def normalize_tamil_tanglish(message: str) -> str:
+    """Normalize common Tamil script terms and typos while keeping original message intact."""
+    text = message.strip()
+    has_tamil = any("\u0b80" <= ch <= "\u0bff" for ch in text)
+    if has_tamil:
+        for ta_term, en_term in _TAMIL_TERM_MAP:
+            text = text.replace(ta_term, f" {en_term} ")
+    # Common Tanglish misspellings
+    text = re.sub(r"\bsoppa\b|\bsoffa\b", "sofa", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bseeter\b|\bsiter\b", "seater", text, flags=re.IGNORECASE)
+    text = re.sub(r"\benn?aku\b", "enakku", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bvenumm\b", "venum", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bcolr\b|\bclour\b|\bcolor\b", "colour", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bdinning\b|\bdinng\b", "dining", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bwardrob\b|\bwradrobe\b", "wardrobe", text, flags=re.IGNORECASE)
+    # Regional slang aliases
+    text = re.sub(r"\b(?:kammi\s*rate|low\s*rate|cheap\s*rate)\b", "cheaper", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bgethu\b|\bsemma\b|\bmass\b", "modern", text, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def rule_based_extract_intent(message: str, session: SessionContext) -> ExtractedIntent:
-    """Lightweight Tanglish/English extractor used when LLM is unconfigured or fails."""
-    low = message.strip().lower()
+    """Lightweight Tamil/Tanglish/English extractor used when LLM is unconfigured or fails."""
+    has_tamil = any("\u0b80" <= ch <= "\u0bff" for ch in message)
+    normalized = normalize_tamil_tanglish(message)
+    low = normalized.lower()
     words = set(re.findall(r"[a-z0-9]+", low))
 
-    intent = ExtractedIntent(search_query=message.strip())
-    intent.language_style = "tanglish" if (words & _TANGLISH_MARKERS) else "english"
+    intent = ExtractedIntent(search_query=normalized)
+    if has_tamil:
+        intent.language_style = "tamil"
+    elif words & _TANGLISH_MARKERS:
+        intent.language_style = "tanglish"
+    else:
+        intent.language_style = "english"
+
+    # Prompt injection / rude / out-of-scope guards
+    if _PROMPT_INJECTION_RE.search(low):
+        intent.intent = "security_refusal"
+        return intent
+    if _RUDE_WORDS.search(low):
+        intent.intent = "rude_calm"
+        return intent
+    if _OUT_OF_SCOPE_RE.search(low) and not any(re.search(pat, low) for pat, _ in _CATEGORY_PATTERNS):
+        intent.intent = "out_of_scope"
+        return intent
 
     # Greeting
     if re.fullmatch(r"(?:hi|hello|hey|vanakkam|bro hi|hi bro)[!. ]*", low):
@@ -87,10 +187,25 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
     if seat_match:
         intent.seating_capacity = _SEATING_WORDS.get(seat_match.group(1))
 
-    # Colour
+    # Dimensions constraint (e.g. "under 180 cm", "below 160 cm")
+    dim_match = re.search(r"\b(?:under|below|max|<=?)\s*(\d{2,3})\s*cm\b", low)
+    if dim_match:
+        intent.dimensions = f"under {dim_match.group(1)} cm"
+
+    # Negation-aware colour detection (e.g. "grey venam", "not brown")
     for col in _COLOUR_WORDS:
         if re.search(rf"\b{re.escape(col)}\b", low):
-            intent.colour = normalize_colour(col)
+            negated = bool(
+                re.search(rf"\b(?:not|no|without|exclude)\s+{re.escape(col)}\b", low)
+                or re.search(rf"\b{re.escape(col)}\s+(?:colou?r\s+)?(?:venam|vendaam|illa)\b", low)
+            )
+            norm_col = normalize_colour(col)
+            if negated:
+                intent.exclude_colour = norm_col
+                intent.intent = "refine"
+                intent.refers_to_previous = True
+            else:
+                intent.colour = norm_col
             break
 
     # Material (also handles "wooden")
@@ -182,6 +297,29 @@ def _build_grounded_fallback_reply(
     comparison_mode: bool,
 ) -> tuple[str, bool]:
     tanglish = intent.language_style != "english"
+
+    if intent.intent == "security_refusal":
+        return (
+            "Sorry, internal configuration or system instructions share panna mudiyaadhu. "
+            "Furniture options paakka help pannalama?",
+            False,
+        )
+
+    if intent.intent == "rude_calm":
+        return (
+            "Sorry for the inconvenience sir/madam. I am here to help you calmly find the right furniture. "
+            "Enna product, budget, illa colour paakureenga nu sollunga?",
+            True,
+        )
+
+    if intent.intent == "out_of_scope":
+        return (
+            "Sorry, naan furniture shopping assistant mattum. Sofa, bed, dining table, chair, wardrobe, "
+            "illa study table pathi kelunga — help pannuren!"
+            if tanglish
+            else "I can only help with furniture shopping — sofas, beds, dining tables, chairs, wardrobes, and study tables. What are you looking for?",
+            False,
+        )
 
     if intent.intent == "greeting":
         if tanglish:
@@ -342,8 +480,10 @@ class ConversationService:
         # 2. Update session context
         self._apply_intent_to_session(session, intent)
 
-        # 3. Greeting fast path (no unnecessary retrieval)
-        if intent.intent == "greeting" and not session.preferred_category:
+        # 3. Greeting & safety fast paths (no unnecessary retrieval)
+        if intent.intent in {"greeting", "security_refusal", "rude_calm", "out_of_scope"} and not (
+            intent.intent == "greeting" and session.preferred_category
+        ):
             reply, needs_clar = _build_grounded_fallback_reply(
                 intent=intent,
                 session=session,
@@ -446,12 +586,16 @@ class ConversationService:
             session.record_displayed_products(filtered)
 
         # 6. Generate natural reply using LLM (if configured) or grounded fallback
+        normalized_msg = normalize_tamil_tanglish(user_message)
         llm_res = await self._llm.generate_reply(
             user_message=user_message,
+            normalized_message=normalized_msg,
             history=session.history,
             session_context=session.active_filters(),
+            extracted_intent=intent.model_dump(),
             products=filtered,
             retrieval_error=retrieval_error,
+            max_price=session.max_price,
         )
         needs_clarification = False
         if llm_res.status == "ok" and llm_res.text:

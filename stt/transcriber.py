@@ -91,8 +91,18 @@ def get_backend():
         log.info("Loaded STT backend %s", _backend[0])
         return _backend
 
-def result(status, duration=0, latency=0, raw="", normalized="", error=None):
-    data = {"raw_text": raw, "normalized_text": normalized, "language": "ta",
+def _detect_language(raw: str) -> str:
+    if not raw or not raw.strip():
+        return "ta"
+    has_tamil = any("\u0b80" <= ch <= "\u0bff" for ch in raw)
+    if has_tamil:
+        return "ta"
+    return "en"
+
+
+def result(status, duration=0, latency=0, raw="", normalized="", error=None, language=None):
+    detected = language or _detect_language(raw)
+    data = {"raw_text": raw, "normalized_text": normalized, "language": detected,
             "duration_ms": duration, "latency_ms": latency, "status": status}
     if status == "error":
         data["error"] = error or "Transcription failed"

@@ -76,7 +76,13 @@ class STTClient:
         lang_field = self._settings.stt_language_field
         status_field = self._settings.stt_status_field
 
-        raw_text = str(payload.get(text_field) or payload.get("text") or "").strip()
+        raw_text = str(
+            payload.get(text_field)
+            or payload.get("normalized_text")
+            or payload.get("raw_text")
+            or payload.get("text")
+            or ""
+        ).strip()
         language = payload.get(lang_field)
         svc_status = str(payload.get(status_field) or ("ok" if raw_text else "empty")).lower()
 

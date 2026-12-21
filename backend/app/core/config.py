@@ -48,19 +48,22 @@ class Settings:
     langflow_timeout_sec: float = _get_float("LANGFLOW_TIMEOUT_SEC", 30.0)
     # Dev-only mock adapter toggle. NEVER silently enabled in demo mode.
     use_mock_catalogue: bool = _get_bool("USE_MOCK_CATALOGUE", False)
+    # Explicit fallback to local synthetic demo CSV ONLY when enabled.
+    use_local_catalogue_fallback: bool = _get_bool("USE_LOCAL_CATALOGUE_FALLBACK", False)
 
-    # STT service
+    # STT service (Person 1 `stt/service.py` should run on port 8002 to avoid collision with backend 8001)
     stt_api_url: str = os.getenv("STT_API_URL", "").strip()
     stt_api_key: str = os.getenv("STT_API_KEY", "").strip()
     stt_timeout_sec: float = _get_float("STT_TIMEOUT_SEC", 20.0)
-    stt_text_field: str = os.getenv("STT_TEXT_FIELD", "raw_text").strip()
+    stt_text_field: str = os.getenv("STT_TEXT_FIELD", "normalized_text").strip()
     stt_language_field: str = os.getenv("STT_LANGUAGE_FIELD", "language").strip()
     stt_status_field: str = os.getenv("STT_STATUS_FIELD", "status").strip()
 
-    # LLM service (OpenAI-compatible /chat/completions by default)
+    # LLM service (openai = /chat/completions | llm_tts = Person 2 contract)
     llm_api_url: str = os.getenv("LLM_API_URL", "").strip()
     llm_api_key: str = os.getenv("LLM_API_KEY", "").strip()
     llm_model: str = os.getenv("LLM_MODEL", "").strip()
+    llm_api_format: str = os.getenv("LLM_API_FORMAT", "openai").strip().lower()
     llm_timeout_sec: float = _get_float("LLM_TIMEOUT_SEC", 20.0)
 
     # TTS service

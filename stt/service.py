@@ -1,4 +1,4 @@
-"""Run with uvicorn service:app --port 8001 from stt/."""
+"""Run with uvicorn service:app --port 8002 from stt/ (avoids collision with backend on 8001)."""
 import logging
 import sys
 import tempfile

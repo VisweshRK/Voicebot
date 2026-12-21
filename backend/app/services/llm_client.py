@@ -63,6 +63,43 @@ class LLMResult:
     error: Optional[str] = None
 
 
+def validate_llm_reply(
+    reply_text: str,
+    products: list[ProductCard],
+    max_price: Optional[float] = None,
+) -> tuple[bool, list[str]]:
+    """Validate LLM reply against hard constraints and grounded product facts."""
+    issues: list[str] = []
+    if not reply_text or not reply_text.strip():
+        return False, ["empty_reply"]
+
+    low = reply_text.lower()
+    # Reject prompt leakage
+    if any(tok in low for tok in ("system prompt", "grounded data", "ignore previous instructions")):
+        issues.append("prompt_leakage")
+
+    # Reject invented prices above customer budget or not present in supplied products
+    if products:
+        allowed_prices = {int(round(p.price)) for p in products if p.price is not None}
+        mentioned = [
+            int(m.replace(",", ""))
+            for m in re.findall(r"(?:₹|rs\.?|inr)\s*(\d{1,3}(?:,\d{3})*|\d{4,6})", low)
+        ]
+        for price in mentioned:
+            if max_price is not None and price > max_price:
+                issues.append(f"over_budget_price:{price}")
+            elif allowed_prices and price not in allowed_prices and price != (int(round(max_price)) if max_price else -1):
+                issues.append(f"ungrounded_price:{price}")
+
+        # Never claim an Out of Stock product is in stock
+        for p in products:
+            if (p.availability or "").strip().lower() in {"out of stock", "unavailable"}:
+                if p.product_name.lower() in low and re.search(r"\b(?:in stock|available now)\b", low):
+                    issues.append(f"false_availability:{p.product_id}")
+
+    return len(issues) == 0, issues
+
+
 class LLMClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -70,8 +107,41 @@ class LLMClient:
     def status(self) -> tuple[bool, str, str]:
         if self._settings.llm_api_url:
             model_info = f" (model: {self._settings.llm_model})" if self._settings.llm_model else ""
-            return True, "ok", f"Configured: {self._settings.llm_api_url}{model_info}"
+            fmt = self._settings.llm_api_format or "openai"
+            return True, "ok", f"Configured [{fmt}]: {self._settings.llm_api_url}{model_info}"
         return False, "unconfigured", "LLM_API_URL not set"
+
+    async def _post_llm_tts_contract(
+        self,
+        *,
+        user_text: str,
+        conversation_context: dict[str, Any],
+        retrieved_products: list[ProductCard],
+    ) -> LLMResult:
+        headers = {"Content-Type": "application/json"}
+        if self._settings.llm_api_key:
+            headers["Authorization"] = f"Bearer {self._settings.llm_api_key}"
+        payload = {
+            "user_text": user_text,
+            "conversation_context": conversation_context,
+            "retrieved_products": [p.model_dump() for p in retrieved_products],
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self._settings.llm_timeout_sec) as client:
+                response = await client.post(self._settings.llm_api_url, json=payload, headers=headers)
+                response.raise_for_status()
+                data = response.json()
+        except httpx.TimeoutException:
+            return LLMResult(status="error", error="LLM service timed out.")
+        except httpx.HTTPError as exc:
+            return LLMResult(status="error", error=f"LLM service error: {exc}")
+        except ValueError:
+            return LLMResult(status="error", error="LLM service returned an unexpected response format.")
+
+        text = data.get("assistant_text") or data.get("response") or data.get("text")
+        if not text:
+            return LLMResult(status="error", error="LLM returned an empty assistant_text.")
+        return LLMResult(text=str(text).strip(), status="ok")
 
     async def _chat_completion(self, messages: list[dict[str, str]], temperature: float = 0.3) -> LLMResult:
         if not self._settings.llm_api_url:
@@ -167,20 +237,69 @@ class LLMClient:
         self,
         *,
         user_message: str,
+        normalized_message: str = "",
         history: list[dict[str, str]],
         session_context: dict[str, Any],
+        extracted_intent: Optional[dict[str, Any]] = None,
         products: list[ProductCard],
         retrieval_error: Optional[str] = None,
+        max_price: Optional[float] = None,
     ) -> LLMResult:
+        if not self._settings.llm_api_url:
+            return LLMResult(status="unconfigured", error="LLM service is not configured (set LLM_API_URL).")
+
+        # Support Person 2's frozen llm_tts HTTP contract directly
+        if self._settings.llm_api_format == "llm_tts":
+            res = await self._post_llm_tts_contract(
+                user_text=user_message,
+                conversation_context={
+                    **session_context,
+                    "normalized_message": normalized_message or user_message,
+                    "extracted_intent": extracted_intent or {},
+                    "history": history[-8:],
+                },
+                retrieved_products=products,
+            )
+            if res.status == "ok" and res.text:
+                ok, issues = validate_llm_reply(res.text, products, max_price=max_price)
+                if not ok:
+                    logger.warning("LLM reply failed validation (%s); falling back", ",".join(issues))
+                    return LLMResult(status="error", error=f"LLM reply rejected by guard: {','.join(issues)}")
+            return res
+
         context_block = {
+            "original_message": user_message,
+            "normalized_message": normalized_message or user_message,
+            "extracted_intent": extracted_intent or {},
             "session_context": session_context,
             "filtered_products": [p.model_dump() for p in products],
             "retrieval_error": retrieval_error,
         }
-        messages: list[dict[str, str]] = [
+        base_messages: list[dict[str, str]] = [
             {"role": "system", "content": SALES_SYSTEM_PROMPT},
             {"role": "system", "content": f"Grounded data (use ONLY this for facts):\n{json.dumps(context_block, ensure_ascii=False)}"},
         ]
-        messages.extend(history[-8:])
-        messages.append({"role": "user", "content": user_message})
-        return await self._chat_completion(messages=messages, temperature=0.3)
+        base_messages.extend(history[-8:])
+        base_messages.append({"role": "user", "content": user_message})
+
+        # Controlled retry (max 1 corrective attempt) if reply violates hard constraints
+        res = await self._chat_completion(messages=base_messages, temperature=0.3)
+        if res.status == "ok" and res.text:
+            ok, issues = validate_llm_reply(res.text, products, max_price=max_price)
+            if not ok:
+                logger.warning("LLM reply failed validation (%s); retrying once", ",".join(issues))
+                retry_messages = base_messages + [
+                    {"role": "assistant", "content": res.text},
+                    {
+                        "role": "system",
+                        "content": f"Correction required ({','.join(issues)}). Use ONLY exact prices and products from filtered_products.",
+                    },
+                ]
+                res2 = await self._chat_completion(messages=retry_messages, temperature=0.1)
+                if res2.status == "ok" and res2.text:
+                    ok2, issues2 = validate_llm_reply(res2.text, products, max_price=max_price)
+                    if ok2:
+                        return res2
+                    return LLMResult(status="error", error=f"LLM reply rejected after retry: {','.join(issues2)}")
+                return res2
+        return res
