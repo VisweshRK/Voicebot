@@ -149,6 +149,11 @@ def normalize_tamil_tanglish(message: str) -> str:
     text = re.sub(r"\bcolr\b|\bclour\b|\bcolor\b", "colour", text, flags=re.IGNORECASE)
     text = re.sub(r"\bdinning\b|\bdinng\b", "dining", text, flags=re.IGNORECASE)
     text = re.sub(r"\bwardrob\b|\bwradrobe\b", "wardrobe", text, flags=re.IGNORECASE)
+    # Common Whisper phonetic variants (narrowly scoped, no broad fuzzy matching)
+    text = re.sub(r"\bver[au]\s*kalakshan[a-z]*\b", "vera collections irukka", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bk[ai]rek\s*kal(?:ar|ai)(?:il|la|yil)?\b", "grey colour", text, flags=re.IGNORECASE)
+    text = re.sub(r"\b(?:gre|kray)\s*kalar(?:il|la)?\b", "grey colour", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bkalar(?:il|la)?\b", "colour", text, flags=re.IGNORECASE)
     # Regional slang aliases
     text = re.sub(r"\b(?:kammi\s*rate|low\s*rate|cheap\s*rate)\b", "cheaper", text, flags=re.IGNORECASE)
     text = re.sub(r"\bgethu\b|\bsemma\b|\bmass\b", "modern", text, flags=re.IGNORECASE)
@@ -316,7 +321,7 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
             intent.exclude_colour = session.preferred_colour
 
     if re.search(
-        r"\b(?:vera\s*edhachum|vera\s*edhavadhu|vera\s*collection|other\s*collections?|"
+        r"\b(?:vera\s*edhachum|vera\s*edhavadhu|ver[au]\s*collections?|other\s*collections?|"
         r"other\s*(?:options?|models?|sofas?|beds?|tables?|chairs?|wardrobes?)|"
         r"more\s*(?:options?|collections?|models?|sofas?)|innum\s*(?:options?|models?|sofas?)|"
         r"anything\s*else|any\s*other)\b",

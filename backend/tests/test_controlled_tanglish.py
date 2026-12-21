@@ -108,7 +108,7 @@ def test_controlled_tanglish_ten_queries_and_no_echoing():
     r7 = c.post("/chat", json={"session_id": sid, "user_message": "vera edhavadhu collections irukka"}).json()
     assert r7["intent"] == "more_options"
     assert r7["products"] == []
-    assert "sorry sir" in r7["assistant_message"].lower()
+    assert "vera matching models available illa" in r7["assistant_message"].lower()
 
     # 8. Bed query
     r8 = c.post("/chat", json={"session_id": "tg-bed", "user_message": "enakku bed venum"}).json()

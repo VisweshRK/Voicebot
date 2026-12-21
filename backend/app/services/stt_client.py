@@ -14,8 +14,12 @@ logger = logging.getLogger(__name__)
 @dataclass
 class STTResult:
     raw_text: str = ""
+    original_raw_text: Optional[str] = None
+    normalized_text: Optional[str] = None
     language: Optional[str] = None
     status: str = "error"  # ok | empty | unconfigured | error
+    engine: Optional[str] = None
+    fallback_used: Optional[bool] = None
     error: Optional[str] = None
 
 
@@ -76,17 +80,48 @@ class STTClient:
         lang_field = self._settings.stt_language_field
         status_field = self._settings.stt_status_field
 
+        orig_raw = payload.get("raw_text")
+        norm_text = payload.get("normalized_text")
+        engine = payload.get("engine") or None
+        raw_fb = payload.get("fallback_used")
+        fallback_used = bool(raw_fb) if isinstance(raw_fb, bool) else None
+
         raw_text = str(
             payload.get(text_field)
-            or payload.get("normalized_text")
-            or payload.get("raw_text")
+            or norm_text
+            or orig_raw
             or payload.get("text")
             or ""
         ).strip()
         language = payload.get(lang_field)
         svc_status = str(payload.get(status_field) or ("ok" if raw_text else "empty")).lower()
 
-        if not raw_text:
-            return STTResult(raw_text="", language=language, status="empty", error="Could not hear any speech clearly.")
+        logger.info(
+            "STT complete engine=%s fallback_used=%s status=%s language=%s",
+            engine or "unknown",
+            fallback_used,
+            svc_status,
+            language or "unknown",
+        )
 
-        return STTResult(raw_text=raw_text, language=language, status=svc_status)
+        if not raw_text:
+            return STTResult(
+                raw_text="",
+                original_raw_text=str(orig_raw) if orig_raw is not None else None,
+                normalized_text=str(norm_text) if norm_text is not None else None,
+                language=language,
+                status="empty",
+                engine=engine,
+                fallback_used=fallback_used,
+                error="Could not hear any speech clearly.",
+            )
+
+        return STTResult(
+            raw_text=raw_text,
+            original_raw_text=str(orig_raw) if orig_raw is not None else None,
+            normalized_text=str(norm_text) if norm_text is not None else None,
+            language=language,
+            status=svc_status,
+            engine=engine,
+            fallback_used=fallback_used,
+        )

@@ -162,9 +162,11 @@ def compose_controlled_reply(
     if not products:
         if intent.intent == "more_options":
             return (
-                "Sorry sir, indha filters-kku vera matching models ippo illa. Budget illa colour maathi paakkanuma sir?"
+                "Sir, unga current filters-ku vera matching models available illa. "
+                "Budget konjam increase pannalama, illa different seating options paakkalama?"
                 if tanglish
-                else "Sorry, there are no additional matching models for your current filters. Would you like to adjust budget or colour?",
+                else "Sorry, there are no other matching models for your current filters. "
+                "Would you like to increase the budget or try a different seating option?",
                 True,
             )
         if intent.intent == "previous":

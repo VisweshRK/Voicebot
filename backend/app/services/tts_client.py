@@ -51,7 +51,29 @@ class TTSClient:
                 if content_type.startswith("audio/"):
                     b64 = base64.b64encode(response.content).decode("ascii")
                     fmt = content_type.split("/")[-1].split(";")[0]
-                    return AudioInfo(available=True, audio_base64=b64, audio_format=fmt)
+                    backend_name = response.headers.get("x-tts-backend") or None
+                    cached_hdr = response.headers.get("x-tts-cached")
+                    cached = cached_hdr.strip().lower() == "true" if cached_hdr is not None else None
+                    # Explicit fallback representation: indicf5 is primary; edge-tts/sapi are fallbacks
+                    fallback_used = (
+                        backend_name.strip().lower() != "indicf5"
+                        if backend_name and backend_name.strip().lower() != "unknown"
+                        else None
+                    )
+                    logger.info(
+                        "TTS synthesis complete backend=%s cached=%s fallback_used=%s",
+                        backend_name or "unknown",
+                        cached,
+                        fallback_used,
+                    )
+                    return AudioInfo(
+                        available=True,
+                        audio_base64=b64,
+                        audio_format=fmt,
+                        backend=backend_name,
+                        cached=cached,
+                        fallback_used=fallback_used,
+                    )
 
                 data = response.json()
                 audio_url = data.get("audio_url") or data.get("url")

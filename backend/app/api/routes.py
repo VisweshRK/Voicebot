@@ -166,8 +166,12 @@ async def voice_endpoint(
             session_id=session_id.strip(),
             assistant_message=msg,
             recognized_text=stt_res.raw_text,
+            raw_text=stt_res.original_raw_text,
+            normalized_text=stt_res.normalized_text,
             detected_language=stt_res.language,
             stt_status=stt_res.status,
+            stt_engine=stt_res.engine,
+            stt_fallback_used=stt_res.fallback_used,
             warnings=[msg] if stt_res.error else [],
             needs_clarification=True,
             audio=AudioInfo(available=False, error="Skipped TTS because transcription was empty or unavailable."),
@@ -191,12 +195,26 @@ async def voice_endpoint(
     if not audio_info.available and audio_info.error:
         warnings.append(f"Audio playback unavailable: {audio_info.error}")
 
+    # Debug-only transcript visibility (never logged at INFO in production)
+    logger.debug(
+        "Voice debug session_id=%s stt_engine=%s stt_fb=%s tts_backend=%s tts_cached=%s",
+        session_id.strip(),
+        stt_res.engine,
+        stt_res.fallback_used,
+        audio_info.backend,
+        audio_info.cached,
+    )
+
     return VoiceResponse(
         **chat_res.model_dump(exclude={"warnings"}),
         warnings=warnings,
         recognized_text=stt_res.raw_text,
+        raw_text=stt_res.original_raw_text,
+        normalized_text=stt_res.normalized_text,
         detected_language=stt_res.language,
         stt_status=stt_res.status,
+        stt_engine=stt_res.engine,
+        stt_fallback_used=stt_res.fallback_used,
         audio=audio_info,
     )
 

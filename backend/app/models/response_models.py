@@ -34,13 +34,20 @@ class AudioInfo(BaseModel):
     audio_url: Optional[str] = None
     audio_base64: Optional[str] = None
     audio_format: Optional[str] = None
+    backend: Optional[str] = None
+    cached: Optional[bool] = None
+    fallback_used: Optional[bool] = None
     error: Optional[str] = None
 
 
 class VoiceResponse(ChatResponse):
     recognized_text: str = ""
+    raw_text: Optional[str] = None
+    normalized_text: Optional[str] = None
     detected_language: Optional[str] = None
     stt_status: str = "unknown"
+    stt_engine: Optional[str] = None
+    stt_fallback_used: Optional[bool] = None
     audio: AudioInfo = Field(default_factory=AudioInfo)
 
 
