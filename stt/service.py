@@ -44,7 +44,7 @@ async def validation_error(request, exc):
 
 @app.post("/transcribe")
 def transcribe(audio: UploadFile = File(...), session_id: str | None = Form(None),
-               use_hints: bool = Form(False), raw_only: bool = Form(False)):
+               use_hints: bool = Form(True), raw_only: bool = Form(False)):
     try:
         with tempfile.TemporaryDirectory(prefix="stt-upload-") as tmp:
             path = Path(tmp) / "upload"
