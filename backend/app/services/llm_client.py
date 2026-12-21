@@ -59,8 +59,11 @@ Handle Tamil, English, Tanglish, slang, and abbreviations naturally."""
 @dataclass
 class LLMResult:
     text: Optional[str] = None
+    needs_clarification: Optional[bool] = None
     status: str = "unconfigured"  # ok | unconfigured | error
     error: Optional[str] = None
+    backend: Optional[str] = None
+    used_fallback: bool = False
 
 
 def validate_llm_reply(
@@ -141,7 +144,15 @@ class LLMClient:
         text = data.get("assistant_text") or data.get("response") or data.get("text")
         if not text:
             return LLMResult(status="error", error="LLM returned an empty assistant_text.")
-        return LLMResult(text=str(text).strip(), status="ok")
+        raw_clar = data.get("needs_clarification")
+        needs_clar = bool(raw_clar) if isinstance(raw_clar, bool) else None
+        return LLMResult(
+            text=str(text).strip(),
+            needs_clarification=needs_clar,
+            status="ok",
+            backend=data.get("backend"),
+            used_fallback=bool(data.get("used_fallback", False)),
+        )
 
     async def _chat_completion(self, messages: list[dict[str, str]], temperature: float = 0.3) -> LLMResult:
         if not self._settings.llm_api_url:
@@ -200,7 +211,9 @@ class LLMClient:
         session_context: dict[str, Any],
         history: list[dict[str, str]],
     ) -> Optional[ExtractedIntent]:
-        if not self._settings.llm_api_url:
+        # Only call extract_intent when configured for OpenAI-compatible /chat/completions.
+        # In `llm_tts` mode, return None cleanly so ConversationService's deterministic extractor runs.
+        if not self._settings.llm_api_url or self._settings.llm_api_format == "llm_tts":
             return None
 
         user_payload = json.dumps(

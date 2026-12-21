@@ -9,6 +9,7 @@ from app.models.response_models import ChatResponse, ProductCard
 from app.services.catalogue_client import CatalogueClient
 from app.services.llm_client import LLMClient
 from app.services.product_filter import apply_strict_filters, normalize_category, normalize_colour
+from app.services.response_composer import compose_controlled_reply
 from app.services.session_service import SessionContext, SessionService
 
 logger = logging.getLogger(__name__)
@@ -111,6 +112,28 @@ _OUT_OF_SCOPE_RE = re.compile(
 )
 
 
+_CATEGORY_FOLLOWUP_TOPICS: dict[str, str] = {
+    "sofa": "seating capacity, material, or colour",
+    "study table": "dimensions, storage, usage, or budget",
+    "bed": "size (single/queen/king), material, or storage",
+    "dining table": "seating capacity, dimensions, or material",
+    "chair": "usage (office/dining/study), material, or budget",
+    "wardrobe": "door count, dimensions, material, or budget",
+}
+
+_BROWSE_ALL_RE = re.compile(
+    r"\b(?:ella\s+furnitures?|all\s+furnitures?|all\s+items?|all\s+categories|"
+    r"ella\s+items?|everything\s+you\s+have|browse\s+all|show\s+all(?:\s+furnitures?)?)\b",
+    re.IGNORECASE,
+)
+
+
+def _category_followup_hint(category: Optional[str]) -> Optional[str]:
+    if not category:
+        return None
+    return _CATEGORY_FOLLOWUP_TOPICS.get(normalize_category(category) or "")
+
+
 def normalize_tamil_tanglish(message: str) -> str:
     """Normalize common Tamil script terms and typos while keeping original message intact."""
     text = message.strip()
@@ -163,21 +186,31 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
         intent.intent = "greeting"
         return intent
 
-    # Category detection
-    found_category: Optional[str] = None
-    for pat, cat in _CATEGORY_PATTERNS:
-        if re.search(pat, low):
-            found_category = cat
-            break
-    if found_category:
-        intent.category = found_category
-        if session.preferred_category and normalize_category(session.preferred_category) != found_category:
-            intent.topic_changed = True
+    # Global browse-all furniture request ("1 lakh budget kulla ella furnitures um ennaku kaami")
+    is_browse_all = bool(_BROWSE_ALL_RE.search(low))
+    if is_browse_all:
+        intent.intent = "browse_all"
+        intent.category = None
+        intent.topic_changed = True
+    else:
+        # Category detection
+        found_category: Optional[str] = None
+        for pat, cat in _CATEGORY_PATTERNS:
+            if re.search(pat, low):
+                found_category = cat
+                break
+        if found_category:
+            intent.category = found_category
+            if session.preferred_category and normalize_category(session.preferred_category) != found_category:
+                intent.topic_changed = True
 
-    # Budget / max price (supports 20k, 20,000, ₹15000, 15000 kulla, under 20000)
+    # Budget / max price (supports 1 lakh, 1.5 lac, 20k, 20,000, ₹15000, 15000 kulla, under 20000)
+    lakh_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?)\b", low)
     k_match = re.search(r"(\d+(?:\.\d+)?)\s*k\b", low)
-    rs_match = re.search(r"(?:rs\.?|inr|₹|under|below|kulla|budget|within|upto|up to)?\s*(\d{1,2},\d{3}|\d{4,6})\b", low)
-    if k_match:
+    rs_match = re.search(r"(?:rs\.?|inr|₹|under|below|kulla|budget|within|upto|up to)?\s*(\d{1,2},\d{2},\d{3}|\d{1,2},\d{3}|\d{4,6})\b", low)
+    if lakh_match:
+        intent.max_price = float(lakh_match.group(1)) * 100000.0
+    elif k_match:
         intent.max_price = float(k_match.group(1)) * 1000.0
     elif rs_match:
         intent.max_price = float(rs_match.group(1).replace(",", ""))
@@ -187,26 +220,60 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
     if seat_match:
         intent.seating_capacity = _SEATING_WORDS.get(seat_match.group(1))
 
+    # Bed size extraction (actual bed size — never substitute seating_capacity)
+    bed_size_match = re.search(r"\b(single|double|queen|king)\s*(?:-|\s*)?(?:size\b|bed\b)?", low)
+    if bed_size_match and (
+        intent.category == "bed"
+        or (session.preferred_category == "bed" and not intent.category)
+        or re.search(r"\b(?:single|double|queen|king)\s*(?:-|\s*)?(?:size|bed)\b", low)
+    ):
+        intent.bed_size = bed_size_match.group(1)
+
+    # Storage requirement
+    if re.search(r"\b(?:with\s+storage|storage\s+bed|storage\s+venum|storage\s+irukka|storage)\b", low):
+        if re.search(r"\b(?:no|without|venam)\s+storage\b|\bstorage\s+(?:venam|vendaam)\b", low):
+            intent.requires_storage = False
+        else:
+            intent.requires_storage = True
+
     # Dimensions constraint (e.g. "under 180 cm", "below 160 cm")
     dim_match = re.search(r"\b(?:under|below|max|<=?)\s*(\d{2,3})\s*cm\b", low)
     if dim_match:
         intent.dimensions = f"under {dim_match.group(1)} cm"
 
-    # Negation-aware colour detection (e.g. "grey venam", "not brown")
-    for col in _COLOUR_WORDS:
-        if re.search(rf"\b{re.escape(col)}\b", low):
-            negated = bool(
-                re.search(rf"\b(?:not|no|without|exclude)\s+{re.escape(col)}\b", low)
-                or re.search(rf"\b{re.escape(col)}\s+(?:colou?r\s+)?(?:venam|vendaam|illa)\b", low)
-            )
-            norm_col = normalize_colour(col)
-            if negated:
-                intent.exclude_colour = norm_col
-                intent.intent = "refine"
+    # Wall / room colour context (MUST NOT overwrite preferred product colour!)
+    is_wall_colour_stmt = bool(
+        re.search(r"\b(?:wall|house\s+wall|room|home|interior|paint|background|veedu)\b.*\bcolou?r\b", low)
+        or re.search(r"\bcolou?r\b.*\b(?:wall|room|paint|house|veedu)\b", low)
+        or re.search(r"\bwall\s+is\b", low)
+    )
+    if is_wall_colour_stmt:
+        for col in _COLOUR_WORDS:
+            if re.search(rf"\b{re.escape(col)}\b", low):
+                intent.wall_colour = normalize_colour(col)
+                intent.intent = "room_context"
                 intent.refers_to_previous = True
-            else:
-                intent.colour = norm_col
-            break
+                break
+    else:
+        # Negation-aware product colour detection (e.g. "grey venam", "not brown")
+        for col in _COLOUR_WORDS:
+            if re.search(rf"\b{re.escape(col)}\b", low):
+                negated = bool(
+                    re.search(rf"\b(?:not|no|without|exclude)\s+{re.escape(col)}\b", low)
+                    or re.search(rf"\b{re.escape(col)}\s+(?:colou?r\s+)?(?:venam|vendaam|illa)\b", low)
+                )
+                norm_col = normalize_colour(col)
+                if negated:
+                    intent.exclude_colour = norm_col
+                    intent.intent = "refine"
+                    intent.refers_to_previous = True
+                else:
+                    intent.colour = norm_col
+                    if re.search(r"\b(?:irukka|available|availability|stock|la\s+irukka)\b", low):
+                        intent.available_only = True
+                        intent.intent = "availability"
+                        intent.refers_to_previous = True
+                break
 
     # Material (also handles "wooden")
     if re.search(r"\bwooden\b", low) and not intent.material:
@@ -234,6 +301,12 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
         intent.intent = "refine"
         intent.refers_to_previous = True
 
+    # Dimensions / size detail follow-up ("indha model oda dimensions enna", "adhoda size enna")
+    if re.search(r"\b(?:dimensions?|size|measurement|measurements)\b.*\b(?:enna|what|tell|show|sollu|details)\b|\b(?:indha|adhoda|this|that)\s+(?:model\s+)?(?:oda\s+)?(?:dimensions?|size)\b", low):
+        if session.current_product_id or session.last_products:
+            intent.refers_to_previous = True
+            intent.intent = "dimensions_detail"
+
     # Follow-up cues
     if re.search(r"\bvera\s*colou?r\b|\bother\s*colou?r\b|\bdifferent\s*colou?r\b|\banother\s*colou?r\b", low):
         intent.wants_alternative = True
@@ -241,6 +314,23 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
         intent.intent = "alternative"
         if session.preferred_colour and not intent.colour:
             intent.exclude_colour = session.preferred_colour
+
+    if re.search(
+        r"\b(?:vera\s*edhachum|vera\s*edhavadhu|vera\s*collection|other\s*collections?|"
+        r"other\s*(?:options?|models?|sofas?|beds?|tables?|chairs?|wardrobes?)|"
+        r"more\s*(?:options?|collections?|models?|sofas?)|innum\s*(?:options?|models?|sofas?)|"
+        r"anything\s*else|any\s*other)\b",
+        low,
+    ):
+        intent.wants_alternative = True
+        intent.refers_to_previous = True
+        intent.intent = "more_options"
+        # Remember all already-displayed IDs when customer asks for additional products
+        for pid in list(session.displayed_product_ids):
+            if pid not in session.excluded_product_ids:
+                session.excluded_product_ids.append(pid)
+        if session.current_product_id and session.current_product_id not in session.excluded_product_ids:
+            session.excluded_product_ids.append(session.current_product_id)
 
     if re.search(r"\b(?:show\s*me\s*another|another\s*one|different\s*one|next\s*one|vera\s*onnu)\b", low):
         intent.wants_alternative = True
@@ -260,7 +350,7 @@ def rule_based_extract_intent(message: str, session: SessionContext) -> Extracte
 
     if re.search(r"\b(?:available|availability|in\s*stock|stock)\b", low):
         intent.available_only = True
-        if session.last_products and not found_category:
+        if session.last_products and not intent.category and not is_browse_all:
             intent.refers_to_previous = True
             intent.intent = "availability"
 
@@ -362,6 +452,18 @@ def _build_grounded_fallback_reply(
         )
 
     if not products:
+        if intent.intent == "more_options":
+            if tanglish:
+                return (
+                    "Indha requirements-kku vera additional matching options ippo catalogue-la illa. "
+                    "Budget illa colour konjam maathi paakalama?",
+                    True,
+                )
+            return (
+                "There are no additional matching options in the catalogue for your current filters. "
+                "Would you like to adjust the budget or colour?",
+                True,
+            )
         filters = session.active_filters()
         if not filters:
             if tanglish:
@@ -420,18 +522,37 @@ class ConversationService:
         self._llm = llm_client
 
     def _apply_intent_to_session(self, session: SessionContext, intent: ExtractedIntent) -> None:
-        if intent.topic_changed:
-            logger.info("Topic change detected for session %s -> resetting old constraints", session.session_id)
-            session.clear_product_constraints()
+        if intent.intent == "browse_all":
+            logger.info("Global browse_all for session %s -> clearing category-specific filters (history kept)", session.session_id)
+            session.clear_for_category_or_global()
+        elif intent.topic_changed:
+            logger.info("Category switch for session %s -> clearing stale category-specific filters (history kept)", session.session_id)
+            session.clear_for_category_or_global()
 
         if intent.category:
             session.preferred_category = normalize_category(intent.category)
         if intent.max_price is not None:
+            if session.max_price != intent.max_price:
+                # Changing budget replaces the old budget and resets old exclusions
+                session.excluded_product_ids = []
             session.max_price = intent.max_price
+        if intent.bed_size:
+            if session.bed_size != intent.bed_size:
+                session.excluded_product_ids = []
+            session.bed_size = intent.bed_size.strip().lower()
+        if intent.requires_storage is not None:
+            if session.requires_storage != intent.requires_storage:
+                session.excluded_product_ids = []
+            session.requires_storage = intent.requires_storage
         if intent.colour:
             session.preferred_colour = normalize_colour(intent.colour)
             # Clear exclusion if user explicitly asks for that colour again
             session.excluded_colours = [c for c in session.excluded_colours if c != session.preferred_colour]
+            # User explicitly picked a colour; stop excluding previously displayed items of this colour
+            session.excluded_product_ids = []
+        if intent.wall_colour:
+            session.wall_colour = normalize_colour(intent.wall_colour)
+            session.other_preferences["wall_colour"] = session.wall_colour
         if intent.exclude_colour:
             excl = normalize_colour(intent.exclude_colour)
             if excl and excl not in session.excluded_colours:
@@ -441,6 +562,9 @@ class ConversationService:
         if intent.material:
             session.preferred_material = intent.material.strip().lower()
         if intent.seating_capacity is not None:
+            if session.seating_capacity != intent.seating_capacity:
+                # Switching seating capacity (e.g. 3 -> 2) clears old seating exclusions
+                session.excluded_product_ids = []
             session.seating_capacity = intent.seating_capacity
         if intent.dimensions:
             session.dimensions = intent.dimensions.strip()
@@ -511,7 +635,13 @@ class ConversationService:
         retrieval_source = "none"
         retrieval_error: Optional[str] = None
 
-        if intent.intent == "previous":
+        if intent.intent == "dimensions_detail":
+            curr = session.get_product_by_id(session.current_product_id) or (
+                session.last_products[0] if session.last_products else None
+            )
+            filtered = [curr] if curr else []
+            retrieval_source = "session_context"
+        elif intent.intent == "previous":
             prev_product = session.get_product_by_id(session.previous_product_id)
             if prev_product is None:
                 # Ambiguous reference — ask for clarification instead of guessing
@@ -541,10 +671,13 @@ class ConversationService:
             retrieval_source = "session_context"
         else:
             # Build retrieval query from active session context + latest message
-            query_parts = [user_message]
-            if session.preferred_category and session.preferred_category not in user_message.lower():
-                query_parts.append(session.preferred_category)
-            retrieval_query = " ".join(query_parts)
+            if intent.intent == "browse_all":
+                retrieval_query = "sofa bed dining table chair wardrobe study table furniture"
+            else:
+                query_parts = [user_message]
+                if session.preferred_category and session.preferred_category not in user_message.lower():
+                    query_parts.append(session.preferred_category)
+                retrieval_query = " ".join(query_parts)
 
             retrieval = await self._catalogue.retrieve(
                 query=retrieval_query,
@@ -566,13 +699,18 @@ class ConversationService:
                 exclude_colours=session.excluded_colours,
                 material=session.preferred_material,
                 seating_capacity=session.seating_capacity,
+                bed_size=session.bed_size,
+                requires_storage=session.requires_storage,
                 dimensions=session.dimensions,
                 available_only=session.available_only,
             )
             filtered = filter_result.products
 
-            # Respect "Show me another one" exclusions if other candidates remain
-            if session.excluded_product_ids and filtered:
+            # Respect "Show me another one" / "Vera edhachum sofa irukka?" exclusions
+            if intent.intent == "more_options" and session.excluded_product_ids and filtered:
+                remaining = [p for p in filtered if p.product_id not in session.excluded_product_ids]
+                filtered = remaining  # If none left, honestly return [] instead of repeating displayed items
+            elif session.excluded_product_ids and filtered:
                 remaining = [p for p in filtered if p.product_id not in session.excluded_product_ids]
                 if remaining:
                     filtered = remaining
@@ -580,6 +718,9 @@ class ConversationService:
             # Sort cheapest first when user asked for cheaper options
             if intent.wants_cheaper:
                 filtered.sort(key=lambda p: (p.price is None, p.price if p.price is not None else float("inf")))
+            elif intent.intent == "browse_all" and filtered:
+                # Present a balanced category-wise selection when browsing all furniture
+                filtered.sort(key=lambda p: ((p.category or "").lower(), p.price if p.price is not None else float("inf")))
 
         # Track displayed/current/previous products in session
         if filtered:
@@ -587,23 +728,34 @@ class ConversationService:
 
         # 6. Generate natural reply using LLM (if configured) or grounded fallback
         normalized_msg = normalize_tamil_tanglish(user_message)
+        llm_ctx = session.llm_context()
+        followup_hint = _category_followup_hint(session.preferred_category)
+        if followup_hint:
+            llm_ctx["relevant_followup_topics"] = followup_hint
+        if intent.intent == "browse_all":
+            llm_ctx["mode"] = "browse_all_categories"
         llm_res = await self._llm.generate_reply(
             user_message=user_message,
             normalized_message=normalized_msg,
             history=session.history,
-            session_context=session.active_filters(),
+            session_context=llm_ctx,
             extracted_intent=intent.model_dump(),
             products=filtered,
             retrieval_error=retrieval_error,
             max_price=session.max_price,
         )
         needs_clarification = False
-        if llm_res.status == "ok" and llm_res.text:
+        if llm_res.status == "ok" and llm_res.text and llm_res.backend not in {"ollama", "fallback"} and not llm_res.used_fallback:
             assistant_message = llm_res.text
+            if llm_res.needs_clarification is not None:
+                needs_clarification = llm_res.needs_clarification
         else:
             if llm_res.status == "error" and llm_res.error:
                 warnings.append(llm_res.error)
-            assistant_message, needs_clarification = _build_grounded_fallback_reply(
+            elif llm_res.used_fallback:
+                warnings.append("Note: Reply generated by deterministic fallback (Ollama unavailable or timed out).")
+            # Use controlled, short, grounded Tanglish/English composer for Qwen3 1.7B / fallback
+            assistant_message, needs_clarification = compose_controlled_reply(
                 intent=intent,
                 session=session,
                 products=filtered,

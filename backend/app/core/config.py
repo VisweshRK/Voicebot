@@ -64,7 +64,7 @@ class Settings:
     llm_api_key: str = os.getenv("LLM_API_KEY", "").strip()
     llm_model: str = os.getenv("LLM_MODEL", "").strip()
     llm_api_format: str = os.getenv("LLM_API_FORMAT", "openai").strip().lower()
-    llm_timeout_sec: float = _get_float("LLM_TIMEOUT_SEC", 20.0)
+    llm_timeout_sec: float = _get_float("LLM_TIMEOUT_SEC", 60.0)
 
     # TTS service
     tts_api_url: str = os.getenv("TTS_API_URL", "").strip()

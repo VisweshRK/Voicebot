@@ -50,8 +50,11 @@ class SessionStateResponse(BaseModel):
     max_price: Optional[float] = None
     preferred_colour: Optional[str] = None
     excluded_colours: list[str] = Field(default_factory=list)
+    wall_colour: Optional[str] = None
     preferred_material: Optional[str] = None
     seating_capacity: Optional[int] = None
+    bed_size: Optional[str] = None
+    requires_storage: Optional[bool] = None
     dimensions: Optional[str] = None
     available_only: Optional[bool] = None
     other_preferences: dict[str, Any] = Field(default_factory=dict)

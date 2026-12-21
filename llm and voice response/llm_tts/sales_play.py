@@ -460,29 +460,47 @@ def analyse_turn(
         if len(ranked) > 1 and _score_product(ranked[1], budget, seating, category, colours, styles)[0] >= \
                 _score_product(best, budget, seating, category, colours, styles)[0] - 1:
             second = f" You may also mention {_offer_line(ranked[1])}."
-        # Ask a helpful room/decor question instead of a generic "suit aaguma?"
-        # so the next recommendation can be tailored to their space.
-        if not colours:
+        # Ask ONE brief, category-relevant follow-up (never force living-room wall colour on unrelated categories)
+        cat_low = (category or "").lower()
+        if "bed" in cat_low:
             followup = (
-                "Instead of asking 'Idhu ungalukku suit aaguma?', ask ONE natural question about their "
-                "living room wall colour or tiles/floor colour so you can suggest the best matching colour."
+                "Ask ONE brief question relevant to beds (size like single/queen/king, or storage requirement) "
+                "if not already specified."
+            )
+        elif "study" in cat_low or "desk" in cat_low:
+            followup = (
+                "Ask ONE brief question relevant to study tables (dimensions, drawers/storage, or usage)."
+            )
+        elif "dining" in cat_low:
+            followup = (
+                "Ask ONE brief question relevant to dining tables (seating capacity or dining area dimensions)."
+            )
+        elif "wardrobe" in cat_low:
+            followup = (
+                "Ask ONE brief question relevant to wardrobes (door count, mirror, or storage layout)."
+            )
+        elif "chair" in cat_low:
+            followup = (
+                "Ask ONE brief question relevant to chairs (office/dining/study usage or material preference)."
+            )
+        elif not colours:
+            followup = (
+                "Ask ONE brief question about whether they prefer another colour or want to see dimensions."
             )
         elif not styles:
             followup = (
-                "Instead of asking 'Idhu ungalukku suit aaguma?', ask ONE natural question about their "
-                "room style or decor theme (modern or traditional)."
+                "Ask ONE brief question about their preferred design style (modern or classic wood)."
             )
         elif not sig["material"]:
             followup = (
-                "Instead of asking 'Idhu ungalukku suit aaguma?', ask ONE natural question about whether "
-                "they prefer soft fabric or easy-clean/leatherette material."
+                "Ask ONE brief question about whether they prefer fabric or wooden finish."
             )
         else:
             followup = "Ask if they'd like to know about dimensions, compare options, or see another colour."
         return Play(
             "recommend",
             f"Recommend {_offer_line(best)}.{reason}{second} Mention its exact price and say briefly why it suits "
-            f"the customer (in Tanglish, do NOT copy English bullet labels literally). {followup}",
+            f"the customer in natural polite Tanglish. Do NOT repeat or echo the customer's words at the start. {followup}",
             False,
             must_mention=[_product_name(best)] if _product_name(best) else [],
             allowed_products=prod_names,

@@ -19,8 +19,11 @@ class SessionContext:
     max_price: Optional[float] = None
     preferred_colour: Optional[str] = None
     excluded_colours: list[str] = field(default_factory=list)
+    wall_colour: Optional[str] = None
     preferred_material: Optional[str] = None
     seating_capacity: Optional[int] = None
+    bed_size: Optional[str] = None
+    requires_storage: Optional[bool] = None
     dimensions: Optional[str] = None
     available_only: Optional[bool] = None
     other_preferences: dict[str, Any] = field(default_factory=dict)
@@ -36,19 +39,42 @@ class SessionContext:
     language_style: str = "tanglish"
 
     def clear_product_constraints(self) -> None:
-        """Clear product filters when the user clearly switches to a new topic."""
+        """Clear product filters when the user switches category or requests all furniture.
+
+        Conversation history is intentionally preserved.
+        """
         self.preferred_category = None
         self.max_price = None
         self.preferred_colour = None
         self.excluded_colours = []
+        self.wall_colour = None
         self.preferred_material = None
         self.seating_capacity = None
+        self.bed_size = None
+        self.requires_storage = None
         self.dimensions = None
         self.available_only = None
         self.other_preferences = {}
         self.excluded_product_ids = []
         self.previous_product_id = None
         self.current_product_id = None
+        self.comparison_product_ids = []
+        self.pending_clarification = None
+
+    def clear_for_category_or_global(self) -> None:
+        """Clear category-specific filters without erasing conversation history or new budget."""
+        self.preferred_category = None
+        self.preferred_colour = None
+        self.excluded_colours = []
+        self.wall_colour = None
+        self.preferred_material = None
+        self.seating_capacity = None
+        self.bed_size = None
+        self.requires_storage = None
+        self.dimensions = None
+        self.available_only = None
+        self.other_preferences = {}
+        self.excluded_product_ids = []
         self.comparison_product_ids = []
         self.pending_clarification = None
 
@@ -132,11 +158,24 @@ class SessionContext:
             filters["material"] = self.preferred_material
         if self.seating_capacity is not None:
             filters["seating_capacity"] = self.seating_capacity
+        if self.bed_size:
+            filters["bed_size"] = self.bed_size
+        if self.requires_storage is True:
+            filters["requires_storage"] = True
         if self.dimensions:
             filters["dimensions"] = self.dimensions
         if self.available_only is True:
             filters["available_only"] = True
         return filters
+
+    def llm_context(self) -> dict[str, Any]:
+        """Context passed to SalesLLM (includes room context like wall_colour)."""
+        ctx = self.active_filters()
+        if self.wall_colour:
+            ctx["wall_colour"] = self.wall_colour
+        if self.other_preferences:
+            ctx.update(self.other_preferences)
+        return ctx
 
     def to_response(self) -> SessionStateResponse:
         return SessionStateResponse(
@@ -145,8 +184,11 @@ class SessionContext:
             max_price=self.max_price,
             preferred_colour=self.preferred_colour,
             excluded_colours=list(self.excluded_colours),
+            wall_colour=self.wall_colour,
             preferred_material=self.preferred_material,
             seating_capacity=self.seating_capacity,
+            bed_size=self.bed_size,
+            requires_storage=self.requires_storage,
             dimensions=self.dimensions,
             available_only=self.available_only,
             other_preferences=dict(self.other_preferences),

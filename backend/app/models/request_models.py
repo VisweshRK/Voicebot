@@ -15,8 +15,11 @@ class ExtractedIntent(BaseModel):
     max_price: Optional[float] = None
     colour: Optional[str] = None
     exclude_colour: Optional[str] = None
+    wall_colour: Optional[str] = None
     material: Optional[str] = None
     seating_capacity: Optional[int] = None
+    bed_size: Optional[str] = None
+    requires_storage: Optional[bool] = None
     dimensions: Optional[str] = None
     available_only: Optional[bool] = None
     wants_cheaper: bool = False

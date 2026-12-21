@@ -103,12 +103,11 @@ EXAMPLE_RECOMMEND: tuple[str, str] = (
     "RETRIEVED PRODUCTS:\n" + _DEMO_PRODUCTS_RECOMMEND + "\n"
     "SALES NOTE: Recommend Example Sofa A (grey colour, fabric), price 18,999 rupees. It matches: within budget "
     "20,000 rupees, 3-seater, sofa, modern. Mention its exact price and say briefly why it suits the customer "
-    "(in Tanglish, do NOT copy English bullet labels literally). Instead of asking 'Idhu ungalukku suit aaguma?', "
-    "ask ONE natural question about their living room wall colour or tiles/floor colour so you can suggest the "
-    "best matching colour.\n"
+    "(in Tanglish, do NOT copy English bullet labels literally or parrot the customer's first-person words). "
+    "Ask ONE brief category-relevant follow-up question ONLY when helpful.\n"
     "CUSTOMER SAID: Three seater venum. Konjam modern-ah irukanum." + REPLY_TAIL,
 
-    '{"assistant_text": "Puriyudhu sir! Ungaloda budget-kulla irukkura modern 3-seater option Example Sofa A, grey fabric, price 18,999 rupees. Unga living room wall colour illa tiles colour enna sir? Adhukku match aagura best colour suggest pannuren.", "needs_clarification": false}',
+    '{"assistant_text": "Puriyudhu sir! Ungaloda budget-kulla irukkura modern 3-seater option Example Sofa A, grey fabric, price 18,999 rupees. Idhoda size illa vera colour paakkanuma sir?", "needs_clarification": false}',
 )
 
 EXAMPLE_CHEAPER: tuple[str, str] = (
